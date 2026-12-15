@@ -215,99 +215,125 @@ TEMPLATE = """<!doctype html><html lang="en"><head><meta charset="utf-8">
 <title>FinReason – a small AI that does the maths in financial reports</title>
 <meta name="description" content="A 1.7B model fine-tuned on a laptop to answer numeric questions about company reports, with every step shown.">
 <style>
-:root{--bg:#f7f6f2;--fg:#1c1b18;--muted:#6b6960;--card:#fff;--line:#e6e3da;--accent:#0f766e;--accent2:#14b8a6;
---accent-soft:#e6f4f1;--ok:#15803d;--ok-soft:#e8f6ec;--bad:#b42318;--bad-soft:#fdecea;--code:#f1efe8;--shadow:0 1px 2px #0000000d,0 6px 24px #0000000a}
-@media (prefers-color-scheme:dark){:root{--bg:#121211;--fg:#ecebe6;--muted:#a19f96;--card:#1b1b19;--line:#2e2d29;--accent:#2dd4bf;
---accent2:#5eead4;--accent-soft:#12302c;--ok:#4ade80;--ok-soft:#13291b;--bad:#f87171;--bad-soft:#301615;--code:#262522;--shadow:none}}
+:root{--paper:#fff7ef;--paper2:#f6e9dc;--ink:#1a1817;--muted:#5f5850;--rule:#e2d3c4;--navy:#0b1f3a;--navy2:#13305a;
+--claret:#990f3d;--teal:#0d7680;--teal-bg:#e3f1f1;--red:#b3261e;--red-bg:#fbe9e7;--gold:#f2b134;--card:#fffdfa;--code:#f3e6d8}
+@media (prefers-color-scheme:dark){:root{--paper:#14181f;--paper2:#1b2029;--ink:#efe9e1;--muted:#a59d93;--rule:#2c333e;--navy:#0a1628;
+--navy2:#12223b;--claret:#e0517d;--teal:#3cb4bd;--teal-bg:#12302f;--red:#f27a6f;--red-bg:#33191a;--card:#1a1f27;--code:#232a35}}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-a{color:var(--accent)}main{max-width:1040px;margin:0 auto;padding:0 16px 72px}
-.hero{padding:56px 0 28px}.kicker{color:var(--accent);font-weight:600;letter-spacing:.04em;text-transform:uppercase;font-size:.8rem}
-h1{font-size:clamp(1.9rem,4.5vw,3rem);line-height:1.12;margin:.3em 0 .4em;letter-spacing:-.02em}
-.lead{font-size:1.15rem;color:var(--muted);max-width:720px;margin:0}
-.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
-.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:999px;text-decoration:none;font-weight:600;font-size:.95rem;border:1px solid var(--line);color:var(--fg);background:var(--card)}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-@media (prefers-color-scheme:dark){.btn.primary{color:#062a26}}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:30px 0}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:var(--shadow)}
-.big{font-size:2.2rem;font-weight:750;letter-spacing:-.02em;line-height:1.1}.big .arrow{color:var(--muted);font-weight:400;margin:0 .15em}
-.big .to{color:var(--accent)}.stat p{margin:6px 0 0;color:var(--muted);font-size:.95rem}
-section{margin-top:44px}h2{font-size:1.5rem;margin:0 0 6px;letter-spacing:-.01em}.sub{color:var(--muted);margin:0 0 18px}
-.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
-.how div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
-.how .n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-weight:700;margin-bottom:8px}
-.how h3{margin:0 0 4px;font-size:1.05rem}.how p{margin:0;color:var(--muted);font-size:.95rem}
-.chart{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow)}
-.bar{display:grid;grid-template-columns:minmax(150px,210px) 1fr 64px;gap:12px;align-items:center;margin:10px 0}
-.bl{font-size:.95rem}.bv{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
-.track{height:14px;background:var(--code);border-radius:999px;overflow:hidden}
-.fill{display:block;height:100%;background:#a8a59a;border-radius:999px}.fill.hi{background:linear-gradient(90deg,var(--accent),var(--accent2))}
-.chartnote{color:var(--muted);font-size:.88rem;margin:12px 0 0}
-.filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 6px}
-.chip{border:1px solid var(--line);background:var(--card);color:var(--fg);padding:7px 14px;border-radius:999px;font:inherit;font-size:.9rem;cursor:pointer}
-.chip[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin:16px 0;box-shadow:var(--shadow)}
-.tags{display:flex;gap:6px;flex-wrap:wrap}.tag{font-size:.78rem;color:var(--muted);background:var(--code);padding:3px 10px;border-radius:999px}
-.card h3{font-size:1.25rem;margin:12px 0 4px;line-height:1.35}.gold{margin:0 0 14px;color:var(--muted)}.gold b{color:var(--fg)}
+body{margin:0;background:var(--paper);color:var(--ink);font:16.5px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+.serif,h1,h2,.card h3,.big{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif}
+a{color:var(--claret)}.wrap{max-width:1060px;margin:0 auto;padding:0 18px}
+/* hero: solid navy band */
+.hero{background:var(--navy);color:#f4efe8;padding:22px 0 64px;border-bottom:6px solid var(--claret)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:.88rem;color:#c9d3e3}
+.brand{font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#fff}.brand i{color:var(--gold);font-style:normal}
+.top nav a{color:#c9d3e3;text-decoration:none;margin-left:16px}.top nav a:hover{color:#fff}
+.eyebrow{display:inline-block;margin-top:52px;background:var(--claret);color:#fff;font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px}
+h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.08;margin:.35em 0 .35em;letter-spacing:-.015em;max-width:860px;font-weight:600}
+.lead{font-size:1.15rem;color:#d6deea;max-width:700px;margin:0}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.btn{display:inline-block;padding:11px 18px;text-decoration:none;font-weight:700;font-size:.95rem;border:2px solid #f4efe8;color:#f4efe8}
+.btn.primary{background:var(--gold);border-color:var(--gold);color:#1a1817}.btn:hover{transform:translateY(-1px)}
+/* stat strip overlapping the hero */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:-38px;background:var(--card);border:1px solid var(--rule);box-shadow:0 10px 30px #0b1f3a1f}
+.stat{padding:22px 24px;border-left:1px solid var(--rule)}.stat:first-child{border-left:0}
+.big{font-size:2.6rem;font-weight:600;line-height:1}.big .to{color:var(--claret)}.big .arrow{color:var(--muted);font-size:.7em;margin:0 .2em}
+.stat p{margin:8px 0 0;color:var(--muted);font-size:.93rem}
+section{margin-top:64px}.label{font-size:.78rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--claret);border-top:3px solid var(--ink);padding-top:10px;display:block}
+h2{font-size:clamp(1.6rem,3vw,2.1rem);margin:6px 0 6px;font-weight:600;letter-spacing:-.01em}.sub{color:var(--muted);margin:0 0 22px;max-width:720px}
+/* how it works: colour-blocked tiles */
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--rule)}
+.how div{padding:22px;background:var(--card);border-left:1px solid var(--rule)}.how div:first-child{border-left:0}
+.how div:nth-child(2){background:var(--paper2)}
+.how .n{font-family:Georgia,serif;font-size:2.4rem;line-height:1;color:var(--teal);font-weight:600}
+.how h3{margin:8px 0 6px;font-size:1.08rem}.how p{margin:0;color:var(--muted);font-size:.95rem}
+.how code{font-size:.8rem}
+/* figure */
+figure{margin:0;background:var(--card);border:1px solid var(--rule);padding:22px 24px}
+.bar{display:grid;grid-template-columns:minmax(160px,220px) 1fr 70px;gap:14px;align-items:center;margin:12px 0}
+.bl{font-size:.97rem}.bv{font-weight:700;text-align:right;font-size:1.05rem}
+.track{height:22px;background:var(--paper2)}.fill{display:block;height:100%;background:#b9ada0}.fill.hi{background:var(--teal)}
+.bar:nth-last-of-type(1) .fill.hi{background:var(--claret)}
+figcaption{color:var(--muted);font-size:.9rem;margin-top:14px;border-top:1px solid var(--rule);padding-top:10px}
+figcaption b{color:var(--ink)}
+/* examples */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px}
+.chip{border:2px solid var(--ink);background:transparent;color:var(--ink);padding:7px 14px;font:inherit;font-size:.9rem;font-weight:600;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.card{background:var(--card);border:1px solid var(--rule);border-left:6px solid var(--teal);padding:24px;margin:18px 0}
+.card[data-kind~=wrong]{border-left-color:var(--red)}
+.tags{display:flex;gap:6px;flex-wrap:wrap}.tag{font-size:.76rem;font-weight:600;color:var(--muted);background:var(--paper2);padding:3px 9px;letter-spacing:.02em}
+.tag:first-child{background:var(--navy);color:#fff}
+.card h3{font-size:1.4rem;margin:14px 0 6px;line-height:1.3;font-weight:600}
+.gold{margin:0 0 16px;color:var(--muted)}.gold b{color:var(--ink);background:var(--gold);padding:1px 6px}
+.gold b .soft{color:#5f5850}
+@media (prefers-color-scheme:dark){.gold b{color:#1a1817}}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
-.sys{border:1px solid var(--line);border-radius:14px;padding:12px 14px}.sys.win{border-color:color-mix(in srgb,var(--ok) 45%,var(--line));background:color-mix(in srgb,var(--ok-soft) 55%,transparent)}
-.syshead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:600;font-size:.92rem}
-.pill{font-size:.78rem;padding:2px 9px;border-radius:999px;font-weight:600;white-space:nowrap}.pill.ok{background:var(--ok-soft);color:var(--ok)}.pill.bad{background:var(--bad-soft);color:var(--bad)}
-.steps{margin:10px 0 6px;padding-left:20px;font-size:.93rem}.steps li{margin:3px 0}.eq{color:var(--muted)}
-.ref{color:var(--accent);font-weight:500}.got{margin:6px 0 0;font-size:.95rem}.soft{color:var(--muted);font-weight:400}
-.note{font-size:.92rem}.note.bad{color:var(--bad)}
-code{background:var(--code);padding:1px 6px;border-radius:5px;font-size:.85em;word-break:break-word}
-details{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}summary{cursor:pointer;color:var(--muted);font-size:.92rem}
+.sys{border:1px solid var(--rule);padding:14px;background:var(--paper)}.sys.win{background:var(--teal-bg);border-color:var(--teal)}
+.syshead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;font-size:.9rem}
+.pill{font-size:.76rem;padding:3px 9px;font-weight:700;white-space:nowrap;color:#fff}.pill.ok{background:var(--teal)}.pill.bad{background:var(--red)}
+.steps{margin:10px 0 6px;padding-left:20px;font-size:.94rem}.steps li{margin:4px 0}.eq{color:var(--muted)}
+.ref{color:var(--claret);font-weight:600}.got{margin:6px 0 0;font-size:.97rem}.soft{color:var(--muted);font-weight:400}
+.note{font-size:.92rem}.note.bad{color:var(--red)}
+code{background:var(--code);padding:1px 6px;font-size:.85em;word-break:break-word}
+details{margin-top:14px;border-top:1px dashed var(--rule);padding-top:10px}summary{cursor:pointer;color:var(--muted);font-size:.92rem;font-weight:600}
 details ul{margin:8px 0 0;padding-left:20px;font-size:.92rem;color:var(--muted)}
-.tw{overflow-x:auto;margin-top:8px}table{border-collapse:collapse;font-size:.82rem}td,th{border:1px solid var(--line);padding:5px 9px;text-align:left;white-space:nowrap}th{background:var(--code)}
-.honest{background:var(--accent-soft);border-radius:16px;padding:18px 20px}.honest ul{margin:6px 0 0;padding-left:20px}
-footer{margin-top:48px;color:var(--muted);font-size:.9rem;border-top:1px solid var(--line);padding-top:18px}
-@media (max-width:560px){.bar{grid-template-columns:1fr 56px}.bl{grid-column:1/-1;margin-bottom:-6px}.card{padding:16px}}
-</style></head><body><main>
-<header class="hero">
-<div class="kicker">FinReason · open-source project</div>
-<h1>Can a small AI read a company's financial report and get the maths right?</h1>
-<p class="lead">I fine-tuned a small open model (Qwen3, 1.7 billion parameters) on a regular 6 GB laptop GPU to answer
-numeric questions about real annual reports. It doesn't guess the number: it writes out each calculation step,
-and plain Python does the arithmetic, so you can check every answer yourself.</p>
-<div class="cta"><a class="btn primary" href="#examples">See real examples ↓</a>
-<a class="btn" href="https://github.com/Suryanshu24052006/Finreason">Code &amp; full results on GitHub</a>
-<a class="btn" href="https://huggingface.co/Suryanshu1000/finreason-1.7b-gguf">Download the model</a></div>
-</header>
+.tw{overflow-x:auto;margin-top:8px}table{border-collapse:collapse;font-size:.82rem}td,th{border:1px solid var(--rule);padding:5px 9px;text-align:left;white-space:nowrap}th{background:var(--paper2)}
+/* honest notes band */
+.honest{background:var(--navy);color:#e6ecf5;padding:30px 0;margin-top:64px}.honest h2{color:#fff}.honest ul{margin:10px 0 0;padding-left:20px;max-width:820px}
+.honest .label{color:var(--gold);border-top-color:#fff}
+footer{color:var(--muted);font-size:.9rem;padding:22px 0 40px}
+@media (max-width:760px){.stats,.how{grid-template-columns:1fr}.stat,.how div{border-left:0;border-top:1px solid var(--rule)}.stat:first-child,.how div:first-child{border-top:0}
+.bar{grid-template-columns:1fr 60px}.bl{grid-column:1/-1;margin-bottom:-8px}.card{padding:18px}.top nav{display:none}.eyebrow{margin-top:32px}}
+</style></head><body>
+<header class="hero"><div class="wrap">
+<div class="top"><span class="brand">Fin<i>Reason</i></span><nav><a href="#results">Results</a><a href="#examples">Examples</a>
+<a href="https://github.com/Suryanshu24052006/Finreason">GitHub</a><a href="https://huggingface.co/Suryanshu1000/finreason-1.7b-gguf">Model</a></nav></div>
+<span class="eyebrow">Open-source ML project</span>
+<h1>Can a small AI read a company's annual report and get the maths right?</h1>
+<p class="lead">I fine-tuned a small open model (Qwen3, 1.7 billion parameters) on an ordinary 6 GB laptop GPU to answer
+numeric questions about real S&amp;P 500 reports. It doesn't guess the number: it writes each calculation step, and
+plain Python does the arithmetic, so every answer can be checked.</p>
+<div class="cta"><a class="btn primary" href="#examples">See real examples</a>
+<a class="btn" href="https://github.com/Suryanshu24052006/Finreason">Code &amp; full results</a></div>
+</div></header>
+<main class="wrap">
 <div class="stats">
 <div class="stat"><div class="big">{{BEFORE}}<span class="arrow">→</span><span class="to">{{AFTER}}</span></div>
-<p>questions answered correctly, before vs after training (1,147 unseen test questions)</p></div>
+<p>questions answered correctly, before vs after training, on 1,147 questions it never saw</p></div>
 <div class="stat"><div class="big">{{VALID}}</div><p>of answers are valid, runnable calculations, so the working is always visible</p></div>
-<div class="stat"><div class="big">~2 h</div><p>of training on one 6 GB laptop GPU (RTX 4050). Runs on an ordinary CPU afterwards.</p></div>
+<div class="stat"><div class="big">~2 h</div><p>of training on one laptop GPU (RTX 4050). Afterwards it runs on a normal CPU.</p></div>
 </div>
-<section><h2>How it works</h2><p class="sub">Three simple ideas, no magic.</p>
+<section><span class="label">How it works</span><h2>Three simple ideas, no magic</h2>
+<p class="sub">Language models are good at reading and bad at arithmetic, so the work is split between the two.</p>
 <div class="how">
-<div><span class="n">1</span><h3>Read the page</h3><p>The model gets the text and table from one page of an S&amp;P 500 company's annual report, plus a question.</p></div>
-<div><span class="n">2</span><h3>Write the plan</h3><p>Instead of blurting out a number, it writes a short recipe like “subtract these two, then divide by that”.</p></div>
-<div><span class="n">3</span><h3>Let Python count</h3><p>A small, safe calculator runs the recipe. Language models are bad at arithmetic; calculators aren't.</p></div>
+<div><div class="n">01</div><h3>Read the page</h3><p>The model gets the text and table from one page of a company's annual report, plus a question.</p></div>
+<div><div class="n">02</div><h3>Write the plan</h3><p>Instead of blurting out a number, it writes a short recipe: <code>subtract(5829, 5735), divide(#0, 5735)</code>.</p></div>
+<div><div class="n">03</div><h3>Let Python count</h3><p>A small, safe calculator runs the recipe. Every step and every number is shown.</p></div>
 </div></section>
-<section><h2>The results</h2><p class="sub">Same model, same questions, before and after training. Higher is better.</p>
-<div class="chart">{{BARS}}
-<p class="chartnote">Fine-tuning more than doubled accuracy, and the jump is far beyond chance (McNemar test, p &lt; 10⁻⁹⁰).
-A short reinforcement-learning stage (GRPO) on top added a little, but not enough to be statistically meaningful.</p></div></section>
-<section id="examples"><h2>Real questions, real answers</h2>
-<p class="sub">Picked by a fixed rule, not cherry-picked by hand: questions the trained model gets right and the base
-model gets wrong, across different kinds of question, plus two it still gets wrong.</p>
+<section id="results"><span class="label">Results</span><h2>Training more than doubled accuracy</h2>
+<p class="sub">Same model, same 1,147 test questions, before and after training. Higher is better.</p>
+<figure>{{BARS}}
+<figcaption><b>Figure 1.</b> Share of FinQA test questions answered correctly. The jump from 3-shot to fine-tuned is far
+beyond chance (McNemar test, p &lt; 10⁻⁹⁰). A short reinforcement-learning stage (GRPO) on top added a little, but not
+enough to be statistically meaningful.</figcaption></figure></section>
+<section id="examples"><span class="label">Examples</span><h2>Real questions, real answers</h2>
+<p class="sub">Picked by a fixed rule, not by hand: questions the trained model gets right and the base model gets wrong,
+across different kinds of question, plus two it still gets wrong.</p>
 <div class="filters" role="group" aria-label="Filter examples">
 <button class="chip" data-f="all" aria-pressed="true">All</button>
-<button class="chip" data-f="right" aria-pressed="false">Trained model got it right</button>
-<button class="chip" data-f="wrong" aria-pressed="false">Still gets it wrong</button>
+<button class="chip" data-f="right" aria-pressed="false">Trained model right</button>
+<button class="chip" data-f="wrong" aria-pressed="false">Still wrong</button>
 <button class="chip" data-f="multi" aria-pressed="false">Multi-step maths</button></div>
 {{CARDS}}</section>
-<section class="honest"><h2>Honest notes</h2><ul>
-<li>Accuracy is around 65%: good for a model this small, but it still gets about one question in three wrong, mostly long multi-step ones.</li>
-<li>FinQA has been public since 2021, so bigger models may have seen it before; this project compares the same model with itself.</li>
-<li>Everything on this page is pre-computed from the test results. Nothing here is generated live.</li>
-</ul></section>
-<footer>Built by Suryanshu Gautam Chandel · Data: <a href="https://github.com/czyssrs/FinQA">FinQA</a> (Chen et al., 2021) ·
-Base model: Qwen3-1.7B · <a href="https://github.com/Suryanshu24052006/Finreason">Source code (MIT)</a></footer>
 </main>
+<section class="honest"><div class="wrap"><span class="label">Honest notes</span><h2>What this does not show</h2><ul>
+<li>About 65% accuracy is strong for a model this small, but it still gets roughly one question in three wrong, mostly long multi-step ones.</li>
+<li>FinQA has been public since 2021, so bigger models may have seen it; this project compares the same model with itself.</li>
+<li>Everything on this page is pre-computed from the test results. Nothing here is generated live.</li>
+</ul></div></section>
+<footer class="wrap">Built by Suryanshu Gautam Chandel · Data: <a href="https://github.com/czyssrs/FinQA">FinQA</a> (Chen et al., 2021) ·
+Base model: Qwen3-1.7B · <a href="https://github.com/Suryanshu24052006/Finreason">Source code (MIT)</a></footer>
 <script>
 document.querySelectorAll('.chip').forEach(function(b){b.addEventListener('click',function(){
 var f=b.dataset.f;document.querySelectorAll('.chip').forEach(function(c){c.setAttribute('aria-pressed',c===b)});
