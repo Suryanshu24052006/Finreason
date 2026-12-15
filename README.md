@@ -6,25 +6,18 @@
 [![examples](https://img.shields.io/badge/worked-examples-2b6cb0)](https://huggingface.co/spaces/Suryanshu1000/finreason)
 ![license](https://img.shields.io/badge/license-MIT-green)
 
-**Worked examples:** https://huggingface.co/spaces/Suryanshu1000/finreason (real test questions, each system's actual program). **Model:** [Suryanshu1000/finreason-1.7b-gguf](https://huggingface.co/Suryanshu1000/finreason-1.7b-gguf) (Q8_0 GGUF, 1.8 GB, plus the LoRA adapter). Run the demo locally: `pip install -r app/requirements.txt && python app/app.py`.
+[![FinReason worked-examples page](docs/img/showcase.png)](https://huggingface.co/spaces/Suryanshu1000/finreason)
 
-**In 30 seconds**
-- Fine-tunes a 1.7B open model (Qwen3-1.7B, QLoRA) on FinQA, 8,281 expert-written questions over
-  S&P 500 earnings reports, with a **GRPO** stage (the reinforcement-learning method behind
-  DeepSeek-R1) whose reward checks whether the answer is right.
-- The model writes a small calculation program (`subtract(5829, 5735), divide(#0, 5735)`); a
-  whitelisted interpreter runs it. The model picks the numbers and steps, Python does the
-  arithmetic, and every answer shows its working. The interpreter reproduces the gold answer for
-  **all 8,281** FinQA programs.
-- Compares systems on the same questions with paired significance tests (McNemar and bootstrap
-  CIs): the base model zero- and 3-shot, fine-tuned (SFT), and fine-tuned + RL (GRPO).
-- Exports the model as an 8-bit GGUF (published on Hugging Face) that runs on a CPU with llama.cpp.
-  Serving code: a FastAPI service (Docker, request logging, metrics page) and a Gradio app.
-- 110+ pytest cases (including 4 small end-to-end training runs), CI on every push.
+**Qwen3-1.7B fine-tuned on one 6 GB laptop GPU: FinQA test accuracy 29.1% → 65.0%** (+35.9 points,
+McNemar p ≈ 7e-94). The model writes a small calculation program; a whitelisted interpreter does the
+arithmetic, so every answer shows its working.
+[Worked examples](https://huggingface.co/spaces/Suryanshu1000/finreason) ·
+[Model (GGUF + LoRA)](https://huggingface.co/Suryanshu1000/finreason-1.7b-gguf)
 
-A company that wants an assistant for analysts can call a large hosted model for every question,
-or host a small model itself. FinReason measures the second option: **how far does a 1.7B model
-get when it is trained on one 6 GB laptop GPU (RTX 4050, about 2 hours of SFT) and hosted on a CPU?**
+- **Data:** FinQA, 8,281 expert-written questions over S&P 500 annual reports; validation split by report page.
+- **Training:** QLoRA SFT (about 2 h on an RTX 4050), then GRPO with an execution reward.
+- **Evaluation:** paired McNemar tests and bootstrap CIs; the interpreter reproduces all 8,281 gold answers.
+- **Serving:** 8-bit GGUF for CPU (llama.cpp), FastAPI service with Docker, Gradio app; 110+ tests, CI.
 
 ## Results
 
@@ -55,6 +48,12 @@ Paired comparisons (same questions):
 - grpo vs sft: +0.3 points (95% CI -0.3 to +1.0), McNemar p = 0.388, n = 1147
 <!-- results:end -->
 
+**Reading the numbers.** Fine-tuning is the large, significant gain. GRPO on top adds +0.3 points,
+inside the noise (p = 0.39): on a model that already scores 65%, about 60% of questions gave all four
+samples the same reward, so there was little to learn from in 120 steps (`results/reward_hacking.md`).
+
+<details><summary>Choosing the base model (validation)</summary>
+
 <!-- preliminary:start -->
 ### Choosing the base model (validation split, 300 questions, greedy decoding)
 
@@ -72,30 +71,24 @@ Note: these 300 questions come from an earlier validation split made by question
 now made by report page (no page shared with training). Both models here are untrained, so
 shared pages cannot help either of them, and the comparison stands.
 <!-- preliminary:end -->
+</details>
 
 <!-- inference:start -->
 <!-- inference:end -->
 
 ## How it works
 
-1. **Data.** FinQA's official train/dev/test splits. 10% of train is held out, by whole report page
-   (seed 42), for every choice: model, prompt, hyperparameters. The test split is scored once per final system.
-2. **Interpreter** (`src/finreason/program.py`). Ten operations, `#n` references and constants, no
-   `eval`. It reads numbers the way FinQA's own executor does (`6%` is 0.06, `(1,234)` is negative,
-   duplicated cells like `22% ( 22 % )`) and reproduces the gold answer for 8,281 of 8,281 programs.
-3. **Prompt.** Text before the table, the table as Markdown, text after, the question. About 5% of
-   pages exceed the 1,792-token prompt budget; for those, sentences are trimmed from the outer ends
-   first and the table is kept (`results/token_stats.md`).
-4. **SFT.** QLoRA (4-bit NF4, LoRA r=16 on all linear layers), loss on the program only; 200 steps of
-   16 examples (about 0.57 epoch: the loss stopped falling after about 100 steps).
-5. **GRPO.** Starts from the SFT adapter; 4 samples per question, 2 questions per step, 120 steps; reward 1.0 for a correct answer,
-   0.1 for a valid program with the wrong answer, 0 otherwise; no KL penalty (beta = 0, as in DAPO and
-   Dr. GRPO): with LoRA on top of the SFT adapter, a KL term would pull towards the base model, not SFT.
-   Samples are logged and checked for reward hacking, including how often all samples for a question
-   get the same reward (no learning signal); the report is written to `results/reward_hacking.md`
-   after the run.
-6. **Scoring.** Execution accuracy: the program's result must match the gold answer within relative
-   1e-3. A lenient score that forgives a x100 percent slip is reported next to it, never as the headline.
+1. **Data.** FinQA's official splits; 10% of train held out by report page (seed 42) for every choice.
+   The test split is scored once per final system.
+2. **Interpreter** (`src/finreason/program.py`). Ten operations, `#n` references, no `eval`; reads numbers
+   the way FinQA's executor does and reproduces 8,281 of 8,281 gold answers.
+3. **Prompt.** Text, table as Markdown, question, within 1,792 tokens; about 5% of pages are trimmed
+   (outer sentences first, table kept).
+4. **SFT.** QLoRA (4-bit NF4, LoRA r=16, all linear layers), loss on the program only; 200 steps of 16.
+5. **GRPO.** From the SFT adapter; 4 samples per question, 120 steps; reward 1.0 correct, 0.1 valid but
+   wrong, 0 otherwise; no KL term (with LoRA on SFT it would pull towards the base model). Samples are
+   checked for reward hacking.
+6. **Scoring.** Execution accuracy within relative 1e-3; a lenient score (forgives x100) is shown beside it.
 
 ## Reproduce
 
@@ -110,7 +103,7 @@ python scripts/run_eval.py --system sft --adapter runs/sft-r16-s200/adapter --sp
 python scripts/summarize_results.py --split test
 ```
 
-Quantization and the cost table: `docs/quantize.md`. API: `uvicorn api.main:create_app_from_env --factory`
+Quantization notes: `docs/quantize.md`. Demo: `python app/app.py`. API: `uvicorn api.main:create_app_from_env --factory`
 with `FINREASON_GGUF` set, or `docker build -t finreason .`.
 
 ## Limitations
@@ -125,4 +118,4 @@ with `FINREASON_GGUF` set, or `docker build -t finreason .`.
 
 `src/finreason/` data, program, prompts, metrics, stats, generate, evaluate, sft, reward, grpo,
 rollouts, export, bench, report · `scripts/` one command per stage · `api/` FastAPI service ·
-`app/` Hugging Face Space · `notebooks/` GRPO on Kaggle/Colab · `results/` every reported number.
+`app/` Gradio app · `scripts/build_showcase.py` the examples page · `notebooks/` GRPO on Kaggle/Colab · `results/` every reported number.
