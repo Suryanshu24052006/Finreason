@@ -16,15 +16,14 @@
   arithmetic, and every answer shows its working. The interpreter reproduces the gold answer for
   **all 8,281** FinQA programs.
 - Compares systems on the same questions with paired significance tests (McNemar and bootstrap
-  CIs): the base model zero- and 3-shot, fine-tuned, fine-tuned + RL, and a 70B hosted model.
-- Quantizes to 8-bit and 4-bit GGUF and measures accuracy, latency and cost per 1,000 questions.
-  Serving code: a FastAPI service (Docker, request logging, metrics page) and a Gradio demo.
+  CIs): the base model zero- and 3-shot, fine-tuned (SFT), and fine-tuned + RL (GRPO).
+- Exports the model as an 8-bit GGUF (published on Hugging Face) that runs on a CPU with llama.cpp.
+  Serving code: a FastAPI service (Docker, request logging, metrics page) and a Gradio app.
 - 110+ pytest cases (including 4 small end-to-end training runs), CI on every push.
 
 A company that wants an assistant for analysts can call a large hosted model for every question,
-or host a small model itself. FinReason asks the question that decides it: **how close does a
-1.7B model you train and host yourself get to a large API model on this task, and what does each
-cost per question?**
+or host a small model itself. FinReason measures the second option: **how far does a 1.7B model
+get when it is trained on one 6 GB laptop GPU (RTX 4050, about 2 hours of SFT) and hosted on a CPU?**
 
 ## Results
 
@@ -83,8 +82,9 @@ shared pages cannot help either of them, and the comparison stands.
 3. **Prompt.** Text before the table, the table as Markdown, text after, the question. About 5% of
    pages exceed the 1,792-token prompt budget; for those, sentences are trimmed from the outer ends
    first and the table is kept (`results/token_stats.md`).
-4. **SFT.** QLoRA (4-bit NF4, LoRA r=16 on all linear layers), loss on the program only.
-5. **GRPO.** Starts from the SFT adapter; 4 samples per question; reward 1.0 for a correct answer,
+4. **SFT.** QLoRA (4-bit NF4, LoRA r=16 on all linear layers), loss on the program only; 200 steps of
+   16 examples (about 0.57 epoch: the loss stopped falling after about 100 steps).
+5. **GRPO.** Starts from the SFT adapter; 4 samples per question, 2 questions per step, 120 steps; reward 1.0 for a correct answer,
    0.1 for a valid program with the wrong answer, 0 otherwise; no KL penalty (beta = 0, as in DAPO and
    Dr. GRPO): with LoRA on top of the SFT adapter, a KL term would pull towards the base model, not SFT.
    Samples are logged and checked for reward hacking, including how often all samples for a question
@@ -99,9 +99,10 @@ shared pages cannot help either of them, and the comparison stands.
 pip install -e .[train,dev]
 python scripts/download_data.py
 python scripts/run_eval.py --system base-zero --split val          # also base-few
-python scripts/train_sft.py --config configs/sft.yaml
-# GRPO: notebooks/grpo_kaggle.ipynb on a free Kaggle/Colab GPU, or scripts/train_grpo.py
-python scripts/run_eval.py --system sft --adapter runs/sft-r16/adapter --split test --yes
+python scripts/train_sft.py --config configs/sft_laptop.yaml      # the reported run: 200 steps, 6 GB GPU
+python scripts/train_grpo.py --config configs/grpo_laptop.yaml --sft-adapter runs/sft-r16-s200/adapter
+# larger GPU: configs/sft.yaml and configs/grpo.yaml, or notebooks/grpo_kaggle.ipynb on Kaggle/Colab
+python scripts/run_eval.py --system sft --adapter runs/sft-r16-s200/adapter --split test --yes
 python scripts/summarize_results.py --split test
 ```
 
@@ -111,7 +112,7 @@ with `FINREASON_GGUF` set, or `docker build -t finreason .`.
 ## Limitations
 
 - FinQA has been public since 2021, so large hosted models may have seen it during training. Base vs
-  trained comparisons use the same model and stay fair; hosted-model numbers may be inflated.
+  trained comparisons use the same model and the same questions, so they stay fair.
 - About 5% of pages are trimmed to fit the context budget; accuracy on those is reported separately.
 - Execution accuracy can count a wrong program as right when it happens to give the same number.
 - One small model, one dataset, one seed: the gains are measured, not guaranteed elsewhere.

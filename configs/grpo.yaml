@@ -2,7 +2,7 @@ name: grpo
 model: Qwen/Qwen3-1.7B
 num_generations: 4
 max_completion_length: 256
-beta: 0.04
+beta: 0.0
 lr: 5.0e-6
 temperature: 0.9
 per_device_batch: 4

@@ -1,0 +1,14 @@
+# GRPO on a 6 GB laptop GPU (RTX 4050): 2 questions x 4 samples per step (8 sequences in memory at once), about 1 hour of training, stopped at a time budget.
+name: grpo-laptop
+model: Qwen/Qwen3-1.7B
+num_generations: 4
+max_completion_length: 256
+beta: 0.0
+lr: 5.0e-6
+temperature: 0.9
+per_device_batch: 1
+grad_accum: 8
+max_steps: 120
+save_steps: 20
+load_4bit: true
+seed: 42

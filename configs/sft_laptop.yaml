@@ -1,0 +1,18 @@
+# Laptop run (6 GB RTX 4050): batch 1 x 16 to stay inside GPU memory; 200 steps (~0.57 epoch, loss flat after ~100).
+name: sft-r16-s200
+model: Qwen/Qwen3-1.7B
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.05
+target_modules: all-linear
+load_4bit: true
+lr: 2.0e-4
+scheduler: cosine
+warmup_ratio: 0.03
+epochs: 1
+max_steps: 200
+per_device_batch: 1
+grad_accum: 16
+max_length: 2048
+gradient_checkpointing: true
+seed: 42
