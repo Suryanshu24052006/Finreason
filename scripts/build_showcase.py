@@ -379,7 +379,7 @@ Base model: Qwen3-1.7B · <a href="https://github.com/Suryanshu24052006/Finreaso
 <script>
 (function(){var b=document.getElementById('dev');function set(on){document.body.classList.toggle('dev',on);b.setAttribute('aria-pressed',on);
 b.innerHTML='&lt;/&gt; dev mode: <b>'+(on?'on':'off')+'</b>';try{localStorage.setItem('dev',on?'1':'0')}catch(e){}}
-var start=false;try{start=localStorage.getItem('dev')==='1'||location.hash==='#dev'}catch(e){}set(start);
+var start=true;try{start=localStorage.getItem('dev')!=='0'||location.hash==='#dev'}catch(e){}set(start);
 b.addEventListener('click',function(){set(!document.body.classList.contains('dev'))});})();
 document.querySelectorAll('.chip').forEach(function(b){b.addEventListener('click',function(){
 var f=b.dataset.f;document.querySelectorAll('.chip').forEach(function(c){c.setAttribute('aria-pressed',c===b)});
