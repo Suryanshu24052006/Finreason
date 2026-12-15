@@ -1,0 +1,13 @@
+# Prices used for the cost table. Fill in by hand from the source pages on the date you run the
+# benchmark, and keep the source and date next to each number.
+self_hosted:
+  gpu_hourly_usd: null        # on-demand price of one cloud GPU comparable to the one benchmarked
+  gpu_source: ""
+  cpu_hourly_usd: null        # on-demand price of a small CPU VM (e.g. 2 vCPU)
+  cpu_source: ""
+hosted:
+  model: llama-3.3-70b-versatile
+  usd_per_m_input: null
+  usd_per_m_output: null
+  source: ""
+date: ""
