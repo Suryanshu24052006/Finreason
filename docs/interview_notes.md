@@ -24,7 +24,8 @@ settle for valid-but-wrong.
 **How did you check for reward hacking?**
 I log samples during training and check: correct answers that are one-step copies of a number in
 the question, the yes/no balance on comparison questions against gold, and whether output length
-drifts. Results are in `results/reward_hacking.md`.
+drifts, and how often all 4 samples for a question get the same reward. The report goes to
+`results/reward_hacking.md` after the GRPO run.
 
 **Why is the test set touched only once?**
 Every choice (model, prompt, learning rate, epochs) is made on a validation split cut from train.

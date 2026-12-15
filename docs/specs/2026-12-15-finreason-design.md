@@ -5,7 +5,9 @@ change in operating margin?" from a company report's table and text, show its ca
 serve it cheaply. Measured honestly against its base model and a large hosted model on accuracy,
 latency and cost.
 
-Status: draft for approval. No code yet. Name and folder (`Downloads\finreason`) are placeholders.
+Status: approved and built. Update: the base model chosen on validation is Qwen3-1.7B
+(`results/model_choice.md`); the validation split holds out whole report pages.
+Original status: draft for approval. No code yet. Name and folder (`Downloads\finreason`) are placeholders.
 The earlier Liftwise design (`Downloads\liftwise`) is kept on hold for data-science roles.
 
 ## 1. Why this project

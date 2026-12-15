@@ -15,8 +15,12 @@ from finreason.reward import INVALID, reward
 SAMPLE_EVERY = 50
 
 
-def make_reward_fn(by_id: dict[str, Example], rollouts_path: Path):
-    """A TRL reward function that also logs reward stats and, every 50 calls, raw samples."""
+def make_reward_fn(by_id: dict[str, Example], rollouts_path: Path, num_generations: int = 4):
+    """A TRL reward function that also logs reward stats and, every 50 calls, raw samples.
+
+    `zero_variance_groups` is the share of questions whose sampled answers all got the same
+    reward: GRPO's group-relative advantage is zero for them, so they teach the model nothing.
+    TRL passes the samples for one question next to each other."""
     calls = {"n": 0}
 
     def execution_reward(prompts, completions, example_id, **kwargs) -> list[float]:
@@ -24,8 +28,10 @@ def make_reward_fn(by_id: dict[str, Example], rollouts_path: Path):
         texts = [c[-1]["content"] if isinstance(c, list) else c for c in completions]
         exs = [by_id[i] for i in example_id]
         scores = [reward(t, ex) for t, ex in zip(texts, exs)]
+        groups = [scores[i:i + num_generations] for i in range(0, len(scores), num_generations)]
         record: dict = {
             "call": calls["n"],
+            "zero_variance_groups": sum(len(set(g)) == 1 for g in groups) / len(groups),
             "mean_reward": sum(scores) / len(scores),
             "invalid_rate": sum(s == INVALID for s in scores) / len(scores),
         }
@@ -138,7 +144,7 @@ def train_grpo(
     )
     trainer = GRPOTrainer(
         model=model,
-        reward_funcs=[make_reward_fn(by_id, rollouts_path)],
+        reward_funcs=[make_reward_fn(by_id, rollouts_path, cfg["num_generations"])],
         args=args,
         train_dataset=dataset,
         processing_class=tokenizer,

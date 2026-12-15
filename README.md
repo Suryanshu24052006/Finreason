@@ -12,11 +12,11 @@
   whitelisted interpreter runs it. The model picks the numbers and steps, Python does the
   arithmetic, and every answer shows its working. The interpreter reproduces the gold answer for
   **all 8,281** FinQA programs.
-- Compares the base model (zero- and 3-shot), fine-tuned, fine-tuned + RL, and a 70B hosted model
-  on the same questions, with paired significance tests (McNemar and bootstrap CIs).
+- Built to compare the base model (zero- and 3-shot), fine-tuned, fine-tuned + RL, and a 70B hosted
+  model on the same questions, with paired significance tests (McNemar and bootstrap CIs).
 - Quantizes to 8-bit and 4-bit GGUF and measures accuracy, latency and cost per 1,000 questions.
   Serving code: a FastAPI service (Docker, request logging, metrics page) and a Gradio demo.
-- 110+ tests, CI on every push.
+- 110+ pytest cases (including 4 small end-to-end training runs), CI on every push.
 
 > **Status (Dec 2026):** pipeline, evaluation harness, API and demo are built and tested.
 > Base model chosen on validation (below). Fine-tuning is running; test-set results, the RL step
@@ -51,6 +51,10 @@ Chosen: **Qwen/Qwen3-1.7B** (Apache-2.0). Both models were scored on the same qu
 same prompt; the choice uses validation data only. Zero-shot Qwen2.5 mostly nests operations and
 quotes row names, which FinQA's program language does not allow, so 3-shot accuracy is also shown.
 Files: results/val/cand-*.jsonl.
+
+Note: these 300 questions come from an earlier validation split made by question id. The split is
+now made by report page (no page shared with training). Both models here are untrained, so
+shared pages cannot help either of them, and the comparison stands.
 <!-- preliminary:end -->
 
 ### Inference: accuracy, speed and cost
@@ -61,8 +65,8 @@ _Quantization and the cost benchmark follow the GRPO run (`docs/quantize.md`)._
 
 ## How it works
 
-1. **Data.** FinQA's official train/dev/test splits. 10% of train (by example id, seed 42) is held
-   out for every choice: model, prompt, hyperparameters. The test split is scored once per final system.
+1. **Data.** FinQA's official train/dev/test splits. 10% of train is held out, by whole report page
+   (seed 42), for every choice: model, prompt, hyperparameters. The test split is scored once per final system.
 2. **Interpreter** (`src/finreason/program.py`). Ten operations, `#n` references and constants, no
    `eval`. It reads numbers the way FinQA's own executor does (`6%` is 0.06, `(1,234)` is negative,
    duplicated cells like `22% ( 22 % )`) and reproduces the gold answer for 8,281 of 8,281 programs.
@@ -72,7 +76,9 @@ _Quantization and the cost benchmark follow the GRPO run (`docs/quantize.md`)._
 4. **SFT.** QLoRA (4-bit NF4, LoRA r=16 on all linear layers), loss on the program only.
 5. **GRPO.** Starts from the SFT adapter; 4 samples per question; reward 1.0 for a correct answer,
    0.1 for a valid program with the wrong answer, 0 otherwise; KL penalty to the SFT model.
-   Samples are checked for reward hacking (`results/reward_hacking.md`).
+   Samples are logged and checked for reward hacking, including how often all samples for a question
+   get the same reward (no learning signal); the report is written to `results/reward_hacking.md`
+   after the run.
 6. **Scoring.** Execution accuracy: the program's result must match the gold answer within relative
    1e-3. A lenient score that forgives a x100 percent slip is reported next to it, never as the headline.
 

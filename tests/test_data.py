@@ -62,3 +62,15 @@ def test_download_verifies_committed_checksums(tmp_path, monkeypatch):
     monkeypatch.setattr(data, "REFERENCE_CHECKSUMS", reference)
     with pytest.raises(RuntimeError, match="train.json"):
         data.download_finqa(dest)
+
+
+def test_train_val_split_keeps_pages_together():
+    examples = [
+        Example(id=f"CO/2019/page_{p}.pdf-{q}", pre_text=[], table=[], post_text=[], question="q",
+                program="add(1, 1)", answer=2.0, gold_inds={})
+        for p in range(40) for q in range(3)
+    ]
+    train, val = train_val_split(examples)
+    page = lambda e: e.id.rsplit("-", 1)[0]
+    assert not {page(e) for e in train} & {page(e) for e in val}
+    assert 9 <= len(val) <= 15  # about 10% of questions, whole pages only

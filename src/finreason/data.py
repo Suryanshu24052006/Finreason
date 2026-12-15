@@ -104,16 +104,30 @@ def load_split(path: Path) -> list[Example]:
     return examples
 
 
+def page_id(example_id: str) -> str:
+    """FinQA ids are '<report page>-<question number>'; several questions share one page."""
+    return example_id.rsplit("-", 1)[0]
+
+
 def train_val_split(
     examples: list[Example], val_frac: float = 0.1, seed: int = 42
 ) -> tuple[list[Example], list[Example]]:
-    """Deterministic split by example id: the same ids land in validation whatever the order."""
+    """Deterministic split that holds out whole report pages, so no validation question shares a
+    page (text and table) with a training question. Same result whatever the input order."""
     ordered = sorted(examples, key=lambda e: e.id)
-    rng = random.Random(seed)
-    shuffled = ordered[:]
-    rng.shuffle(shuffled)
-    n_val = round(len(shuffled) * val_frac)
-    val_ids = {e.id for e in shuffled[:n_val]}
-    train = [e for e in ordered if e.id not in val_ids]
-    val = [e for e in ordered if e.id in val_ids]
+    pages = sorted({page_id(e.id) for e in ordered})
+    random.Random(seed).shuffle(pages)
+    per_page: dict[str, int] = {}
+    for e in ordered:
+        per_page[page_id(e.id)] = per_page.get(page_id(e.id), 0) + 1
+    target = round(len(ordered) * val_frac)
+    val_pages: set[str] = set()
+    taken = 0
+    for page in pages:
+        if taken >= target:
+            break
+        val_pages.add(page)
+        taken += per_page[page]
+    train = [e for e in ordered if page_id(e.id) not in val_pages]
+    val = [e for e in ordered if page_id(e.id) in val_pages]
     return train, val

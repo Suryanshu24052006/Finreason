@@ -38,6 +38,8 @@ def main() -> None:
         f"{stats['copy_shortcut_share']:.1%}"),
         (f"- `greater` questions: {g['n']} sampled, model said yes {g['pred_yes']} times, "
         f"gold yes {g['gold_yes']} times"),
+        (f"- Questions whose samples all got the same reward (no learning signal), first -> last: "
+         f"{mean(first, 'zero_variance_groups'):.3f} -> {mean(last, 'zero_variance_groups'):.3f}"),
         "- Mean completion length (characters) by reward call: "
         + ", ".join(f"{c}: {v:.0f}" for c, v in stats["mean_length_by_call"].items()),
     ]

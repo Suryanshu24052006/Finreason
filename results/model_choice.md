@@ -9,3 +9,7 @@ Chosen: **Qwen/Qwen3-1.7B** (Apache-2.0). Both models were scored on the same qu
 same prompt; the choice uses validation data only. Zero-shot Qwen2.5 mostly nests operations and
 quotes row names, which FinQA's program language does not allow, so 3-shot accuracy is also shown.
 Files: results/val/cand-*.jsonl.
+
+Note: these 300 questions come from an earlier validation split made by question id. The split is
+now made by report page (no page shared with training). Both models here are untrained, so
+shared pages cannot help either of them, and the comparison stands.
