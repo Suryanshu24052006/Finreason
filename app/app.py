@@ -18,7 +18,7 @@ from finreason.program import ProgramError, trace
 from finreason.prompts import build_context, build_messages, extract_program, table_to_markdown
 from finreason.tables import parse_table_text
 
-REPO = os.environ.get("FINREASON_REPO", "Suryanshu24052006/finreason-1.5b-gguf")
+REPO = os.environ.get("FINREASON_REPO", "Suryanshu24052006/finreason-1.7b-gguf")
 FILE = os.environ.get("FINREASON_FILE", "finreason-q4_k_m.gguf")
 EXAMPLES = json.loads((Path(__file__).parent / "examples.json").read_text(encoding="utf-8"))
 
@@ -74,7 +74,7 @@ def answer(pre_text: str, table_text: str, post_text: str, question: str):
 
 with gr.Blocks(title="FinReason") as demo:
     gr.Markdown(
-        "# FinReason\nA 1.5B model, fine-tuned and RL-trained on FinQA, answers numeric questions "
+        "# FinReason\nA 1.7B model, fine-tuned and RL-trained on FinQA, answers numeric questions "
         "about a financial report by writing a small calculation program. Python runs the program, "
         "so every step can be checked."
     )

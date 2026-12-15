@@ -1,5 +1,5 @@
 name: grpo
-model: Qwen/Qwen2.5-1.5B-Instruct
+model: Qwen/Qwen3-1.7B
 num_generations: 4
 max_completion_length: 256
 beta: 0.04

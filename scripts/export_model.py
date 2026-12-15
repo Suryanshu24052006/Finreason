@@ -8,7 +8,7 @@ from finreason.export import merge_adapter
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--base", default="Qwen/Qwen2.5-1.5B-Instruct")
+    p.add_argument("--base", default="Qwen/Qwen3-1.7B")
     p.add_argument("--adapter", type=Path, required=True)
     p.add_argument("--out", type=Path, default=Path("models/finreason-merged"))
     args = p.parse_args()

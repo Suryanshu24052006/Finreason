@@ -40,7 +40,7 @@ def _peak_memory_gb() -> float:
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--system", required=True, choices=["base-zero", "base-few", "sft", "grpo", "hosted"])
-    p.add_argument("--model", default="Qwen/Qwen2.5-1.5B-Instruct")
+    p.add_argument("--model", default="Qwen/Qwen3-1.7B")
     p.add_argument("--adapter")
     p.add_argument("--gguf", type=Path, help="score a GGUF file with llama.cpp instead")
     p.add_argument("--split", default="val", choices=["val", "dev", "test"])

@@ -3,7 +3,7 @@
 1. Merge the final adapter into the base model (bf16):
 
    ```
-   python scripts/export_model.py --base Qwen/Qwen2.5-1.5B-Instruct --adapter runs/grpo/adapter --out models/finreason-merged
+   python scripts/export_model.py --base Qwen/Qwen3-1.7B --adapter runs/grpo/adapter --out models/finreason-merged
    ```
 
 2. Get llama.cpp (a release build, or clone and `pip install -r requirements.txt` for the converter):

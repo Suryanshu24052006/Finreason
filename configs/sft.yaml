@@ -1,5 +1,5 @@
 name: sft-r16
-model: Qwen/Qwen2.5-1.5B-Instruct
+model: Qwen/Qwen3-1.7B
 lora_r: 16
 lora_alpha: 32
 lora_dropout: 0.05

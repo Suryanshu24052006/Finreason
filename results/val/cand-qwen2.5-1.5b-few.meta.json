@@ -1,0 +1,9 @@
+{
+ "generator": "Qwen/Qwen2.5-1.5B-Instruct",
+ "few_shot": [
+  "AON/2007/page_185.pdf-1",
+  "AON/2007/page_185.pdf-2",
+  "AON/2007/page_185.pdf-3"
+ ],
+ "budget": 957
+}

@@ -1,11 +1,11 @@
-# FinReason: a 1.5B model trained to answer numeric questions on financial reports
+# FinReason: a 1.7B model trained to answer numeric questions on financial reports
 
 ![tests](https://github.com/Suryanshu24052006/finreason/actions/workflows/ci.yml/badge.svg)
 ![python](https://img.shields.io/badge/python-3.11%2B-blue)
 ![license](https://img.shields.io/badge/license-MIT-green)
 
 **In 30 seconds**
-- Fine-tunes a 1.5B open model (QLoRA) on FinQA, 8,281 expert-written questions over S&P 500
+- Fine-tunes a 1.7B open model (Qwen3-1.7B, QLoRA) on FinQA, 8,281 expert-written questions over S&P 500
   earnings reports, then trains it further with **GRPO**, the reinforcement-learning method behind
   DeepSeek-R1, using a reward that checks whether the answer is right.
 - The model writes a small calculation program (`subtract(5829, 5735), divide(#0, 5735)`); a
@@ -20,7 +20,7 @@
 
 A company that wants an assistant for analysts can call a large hosted model for every question,
 or host a small model itself. FinReason asks the question that decides it: **how close does a
-1.5B model you train and host yourself get to a large API model on this task, and what does each
+1.7B model you train and host yourself get to a large API model on this task, and what does each
 cost per question?**
 
 ## Results

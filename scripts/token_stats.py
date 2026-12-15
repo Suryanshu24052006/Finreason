@@ -11,7 +11,7 @@ from finreason.prompts import SYSTEM_PROMPT, build_context
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--model", default="Qwen/Qwen2.5-1.5B-Instruct")
+    parser.add_argument("--model", default="Qwen/Qwen3-1.7B")
     parser.add_argument("--data", type=Path, default=Path("data/finqa"))
     parser.add_argument("--budget", type=int, default=1792)
     parser.add_argument("--out", type=Path, default=Path("results/token_stats.md"))

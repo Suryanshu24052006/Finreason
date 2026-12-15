@@ -1,11 +1,11 @@
 ---
 license: apache-2.0
-base_model: Qwen/Qwen2.5-1.5B-Instruct
+base_model: Qwen/Qwen3-1.7B
 datasets: [FinQA]
 tags: [finance, numerical-reasoning, grpo, qlora]
 ---
 
-# FinReason 1.5B
+# FinReason 1.7B
 
 A LoRA adapter (and merged GGUF builds) for answering numeric questions about financial report
 pages. Given the text and table of one page and a question, it writes a FinQA calculation program,
