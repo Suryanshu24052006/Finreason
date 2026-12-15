@@ -13,7 +13,12 @@ def _body(path: Path) -> str:
 def main() -> None:
     readme = Path("README.md")
     text = readme.read_text(encoding="utf-8")
-    for name, path in (("results", Path("results/summary.md")), ("inference", Path("results/inference.md"))):
+    sources = (
+        ("preliminary", Path("results/model_choice.md")),
+        ("results", Path("results/summary.md")),
+        ("inference", Path("results/inference.md")),
+    )
+    for name, path in sources:
         if path.exists():
             text = fill_markers(text, name, _body(path))
             print(f"filled {name} from {path}")

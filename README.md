@@ -5,18 +5,22 @@
 ![license](https://img.shields.io/badge/license-MIT-green)
 
 **In 30 seconds**
-- Fine-tunes a 1.7B open model (Qwen3-1.7B, QLoRA) on FinQA, 8,281 expert-written questions over S&P 500
-  earnings reports, then trains it further with **GRPO**, the reinforcement-learning method behind
-  DeepSeek-R1, using a reward that checks whether the answer is right.
+- Fine-tunes a 1.7B open model (Qwen3-1.7B, QLoRA) on FinQA, 8,281 expert-written questions over
+  S&P 500 earnings reports, then trains it further with **GRPO**, the reinforcement-learning method
+  behind DeepSeek-R1, using a reward that checks whether the answer is right.
 - The model writes a small calculation program (`subtract(5829, 5735), divide(#0, 5735)`); a
-  whitelisted interpreter runs it. The model picks the numbers and steps, Python does the arithmetic,
-  and every answer shows its working.
-- Compares base model (zero- and few-shot), fine-tuned, fine-tuned + RL, and a 70B hosted model on
-  the same questions, with paired significance tests (McNemar and bootstrap CIs).
-- Quantizes the model to 8-bit and 4-bit and measures accuracy, latency and cost per 1,000
-  questions against the hosted model. Served through a FastAPI service with request logging and a
-  monitoring page, and a live demo on Hugging Face Spaces.
-- 110+ tests and CI. The interpreter reproduces the gold answer for all 8,281 FinQA programs.
+  whitelisted interpreter runs it. The model picks the numbers and steps, Python does the
+  arithmetic, and every answer shows its working. The interpreter reproduces the gold answer for
+  **all 8,281** FinQA programs.
+- Compares the base model (zero- and 3-shot), fine-tuned, fine-tuned + RL, and a 70B hosted model
+  on the same questions, with paired significance tests (McNemar and bootstrap CIs).
+- Quantizes to 8-bit and 4-bit GGUF and measures accuracy, latency and cost per 1,000 questions.
+  Serving code: a FastAPI service (Docker, request logging, metrics page) and a Gradio demo.
+- 110+ tests, CI on every push.
+
+> **Status (Dec 2026):** pipeline, evaluation harness, API and demo are built and tested.
+> Base model chosen on validation (below). Fine-tuning is running; test-set results, the RL step
+> and the live demo are added as they finish. Nothing in this README is a projected number.
 
 A company that wants an assistant for analysts can call a large hosted model for every question,
 or host a small model itself. FinReason asks the question that decides it: **how close does a
@@ -35,7 +39,19 @@ Systems: `base-zero` and `base-few` (Qwen3-1.7B, zero- and 3-shot), `sft` (fine-
 _Test-set runs in progress._
 <!-- results:end -->
 
-How the base model was chosen (validation only): `results/model_choice.md`.
+### Results so far: choosing the base model (validation split, 300 questions)
+
+<!-- preliminary:start -->
+| Model | Zero-shot accuracy | Zero-shot valid programs | 3-shot accuracy | 3-shot valid programs |
+| --- | --- | --- | --- | --- |
+| Qwen/Qwen2.5-1.5B-Instruct | 0.0% | 10.0% | 7.3% | 49.7% |
+| Qwen/Qwen3-1.7B | 10.0% | 74.7% | 34.7% | 90.0% |
+
+Chosen: **Qwen/Qwen3-1.7B** (Apache-2.0). Both models were scored on the same questions with the
+same prompt; the choice uses validation data only. Zero-shot Qwen2.5 mostly nests operations and
+quotes row names, which FinQA's program language does not allow, so 3-shot accuracy is also shown.
+Files: results/val/cand-*.jsonl.
+<!-- preliminary:end -->
 
 ### Inference: accuracy, speed and cost
 
