@@ -163,7 +163,11 @@ def card(ex, runs, systems) -> str:
         got = answer(r["pred"], ex.question) if r["pred"] is not None else "—"
         cols.append(
             f"<div class='sys {'win' if r['correct'] else ''}'><div class='syshead'><span>{label}</span>{verdict}</div>"
-            f"{steps_html(r['program'], ex.table)}<p class='got'>Answer: <b>{got}</b></p></div>"
+            f"<div class='plain'>{steps_html(r['program'], ex.table)}</div>"
+            f"<div class='devv'><div class='ml'>program</div><pre>{html.escape(r['program'] or 'None')}</pre>"
+            f"<div class='ml'>raw model output · {r.get('completion_tokens', '?')} tokens</div>"
+            f"<pre class='raw'>{html.escape((r.get('output') or '')[-500:])}</pre></div>"
+            f"<p class='got'>Answer: <b>{got}</b></p></div>"
         )
     evidence = "".join(f"<li>{html.escape(v)}</li>" for v in ex.gold_inds.values())
     steps = sft["steps"]
@@ -175,6 +179,7 @@ def card(ex, runs, systems) -> str:
         f"<h3>“{html.escape(ex.question[:1].upper() + ex.question[1:])}”</h3>"
         f"<p class='gold'>Correct answer: <b>{answer(ex.answer, ex.question)}</b></p>"
         f"<div class='cols'>{''.join(cols)}</div>"
+        f"<pre class='devv json'>{html.escape(json.dumps({'id': ex.id, 'gold_program': ex.program, 'gold_answer': ex.answer, 'source': sft['source'], 'steps': steps, 'trimmed': sft['trimmed']}))}</pre>"
         f"<details><summary>What the report says (the facts the annotators marked)</summary><ul>{evidence}</ul></details>"
         f"<details><summary>See the full table the model was given</summary>{table_html(ex.table)}</details>"
         "</article>"
@@ -194,8 +199,23 @@ def main() -> None:
         for n, label in SYSTEMS
         if runs[n]
     )
+    summary = Path("results/summary.md").read_text(encoding="utf-8")
+    m = re.search(r"- sft vs base-few: (\+[\d.]+) points.*?p = ([\de.+-]+)", summary)
+    term = "".join(
+        f"<div><span class='ps'>$</span> python scripts/run_eval.py --system {n} --split test</div>"
+        f"<div class='out'>results/test/{n}.jsonl: accuracy {pct(runs[n]) / 100:.3f}, n={len(runs[n])}</div>"
+        for n in ("base-few", "sft", "grpo")
+        if runs[n]
+    )
+    if m:
+        term += (
+            "<div><span class='ps'>$</span> python scripts/summarize_results.py --split test</div>"
+            f"<div class='out hl'>sft vs base-few: {m.group(1)} points, McNemar p = {m.group(2)}</div>"
+        )
+    term += "<div><span class='ps'>$</span> <span class='cursor'></span></div>"
     page = (
-        TEMPLATE.replace("{{BARS}}", bars)
+        TEMPLATE.replace("{{TERM}}", term)
+        .replace("{{BARS}}", bars)
         .replace("{{CARDS}}", cards)
         .replace("{{BEFORE}}", f"{pct(runs['base-few']):.0f}%")
         .replace("{{AFTER}}", f"{pct(runs[best]):.0f}%")
@@ -285,17 +305,39 @@ details ul{margin:8px 0 0;padding-left:20px;font-size:.92rem;color:var(--muted)}
 footer{color:var(--muted);font-size:.9rem;padding:22px 0 40px}
 @media (max-width:760px){.stats,.how{grid-template-columns:1fr}.stat,.how div{border-left:0;border-top:1px solid var(--rule)}.stat:first-child,.how div:first-child{border-top:0}
 .bar{grid-template-columns:1fr 60px}.bl{grid-column:1/-1;margin-bottom:-8px}.card{padding:18px}.top nav{display:none}.eyebrow{margin-top:32px}}
+
+/* developer touches */
+.mono,pre,code,.ml,.term,.devbtn,.eyebrow,.tag,.label{font-family:ui-monospace,"Cascadia Code","JetBrains Mono",Consolas,monospace}
+.herogrid{display:grid;grid-template-columns:1.25fr 1fr;gap:34px;align-items:end}
+.term{background:#050d1a;border:1px solid #24406b;font-size:.8rem;line-height:1.7;color:#c9d3e3;box-shadow:8px 8px 0 var(--claret)}
+.term .bar3{display:flex;gap:6px;align-items:center;padding:8px 12px;border-bottom:1px solid #24406b;color:#7f93b3;font-size:.72rem}
+.term .bar3 i{width:10px;height:10px;border-radius:50%;background:#e0517d;display:inline-block}.term .bar3 i:nth-child(2){background:var(--gold)}.term .bar3 i:nth-child(3){background:#3cb4bd}
+.term .tb{padding:12px 14px;overflow-x:auto;white-space:nowrap}.ps{color:var(--gold)}.out{color:#8fa3c2}.out.hl{color:#5ee0c0}
+.cursor{display:inline-block;width:8px;height:15px;background:#5ee0c0;vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.devbtn{background:transparent;border:1px solid #5a6f92;color:#c9d3e3;padding:5px 10px;font-size:.8rem;cursor:pointer;margin-left:16px}
+.devbtn b{color:var(--gold)}body.dev .devbtn{background:var(--gold);color:#1a1817;border-color:var(--gold)}body.dev .devbtn b{color:#1a1817}
+.devv{display:none}body.dev .devv{display:block}body.dev .plain{display:none}
+.ml{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-top:8px}
+pre{background:var(--code);padding:8px 10px;margin:4px 0 0;font-size:.8rem;white-space:pre-wrap;word-break:break-word;max-height:220px;overflow:auto}
+pre.json{background:#050d1a;color:#5ee0c0;margin-top:12px}
+body.dev .card{border-left-style:dashed}body.dev .card h3::before{content:"> ";color:var(--claret)}
+@media (max-width:860px){.herogrid{grid-template-columns:1fr}.term{box-shadow:5px 5px 0 var(--claret)}}
 </style></head><body>
 <header class="hero"><div class="wrap">
 <div class="top"><span class="brand">Fin<i>Reason</i></span><nav><a href="#results">Results</a><a href="#examples">Examples</a>
-<a href="https://github.com/Suryanshu24052006/Finreason">GitHub</a><a href="https://huggingface.co/Suryanshu1000/finreason-1.7b-gguf">Model</a></nav></div>
+<a href="https://github.com/Suryanshu24052006/Finreason">GitHub</a><a href="https://huggingface.co/Suryanshu1000/finreason-1.7b-gguf">Model</a></nav>
+<button class="devbtn" id="dev" aria-pressed="false" title="Show raw programs, model output and JSON">&lt;/&gt; dev mode: <b>off</b></button></div>
+<div class="herogrid"><div>
 <span class="eyebrow">Open-source ML project</span>
 <h1>Can a small AI read a company's annual report and get the maths right?</h1>
 <p class="lead">I fine-tuned a small open model (Qwen3, 1.7 billion parameters) on an ordinary 6 GB laptop GPU to answer
 numeric questions about real S&amp;P 500 reports. It doesn't guess the number: it writes each calculation step, and
 plain Python does the arithmetic, so every answer can be checked.</p>
 <div class="cta"><a class="btn primary" href="#examples">See real examples</a>
-<a class="btn" href="https://github.com/Suryanshu24052006/Finreason">Code &amp; full results</a></div>
+<a class="btn" href="https://github.com/Suryanshu24052006/Finreason">Code &amp; full results</a></div></div>
+<div class="term" aria-label="Terminal output from the evaluation"><div class="bar3"><i></i><i></i><i></i><span>finreason — eval on 1,147 test questions</span></div>
+<div class="tb">{{TERM}}</div></div></div>
 </div></header>
 <main class="wrap">
 <div class="stats">
@@ -335,6 +377,10 @@ across different kinds of question, plus two it still gets wrong.</p>
 <footer class="wrap">Built by Suryanshu Gautam Chandel · Data: <a href="https://github.com/czyssrs/FinQA">FinQA</a> (Chen et al., 2021) ·
 Base model: Qwen3-1.7B · <a href="https://github.com/Suryanshu24052006/Finreason">Source code (MIT)</a></footer>
 <script>
+(function(){var b=document.getElementById('dev');function set(on){document.body.classList.toggle('dev',on);b.setAttribute('aria-pressed',on);
+b.innerHTML='&lt;/&gt; dev mode: <b>'+(on?'on':'off')+'</b>';try{localStorage.setItem('dev',on?'1':'0')}catch(e){}}
+var start=false;try{start=localStorage.getItem('dev')==='1'||location.hash==='#dev'}catch(e){}set(start);
+b.addEventListener('click',function(){set(!document.body.classList.contains('dev'))});})();
 document.querySelectorAll('.chip').forEach(function(b){b.addEventListener('click',function(){
 var f=b.dataset.f;document.querySelectorAll('.chip').forEach(function(c){c.setAttribute('aria-pressed',c===b)});
 document.querySelectorAll('.card').forEach(function(c){c.style.display=(f==='all'||c.dataset.kind.split(' ').indexOf(f)>=0)?'':'none'});});});
