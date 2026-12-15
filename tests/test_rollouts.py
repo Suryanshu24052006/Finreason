@@ -20,3 +20,7 @@ def test_analyze_rollouts():
     assert stats["greater"] == {"n": 1, "pred_yes": 1, "gold_yes": 0}
     assert stats["invalid_share"] == 0.25
     assert stats["mean_length_by_call"] == {1: 24.5, 2: 14.5}
+
+
+def test_analyze_rollouts_empty():
+    assert analyze_rollouts([])["n"] == 0

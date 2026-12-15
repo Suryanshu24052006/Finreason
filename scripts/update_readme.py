@@ -1,0 +1,24 @@
+"""Copy results/summary.md and results/inference.md into README.md between their markers."""
+
+from pathlib import Path
+
+from finreason.report import fill_markers
+
+
+def _body(path: Path) -> str:
+    lines = path.read_text(encoding="utf-8").splitlines()
+    return "\n".join(line for line in lines if not line.startswith("# ")).strip() + "\n"
+
+
+def main() -> None:
+    readme = Path("README.md")
+    text = readme.read_text(encoding="utf-8")
+    for name, path in (("results", Path("results/summary.md")), ("inference", Path("results/inference.md"))):
+        if path.exists():
+            text = fill_markers(text, name, _body(path))
+            print(f"filled {name} from {path}")
+    readme.write_text(text, encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

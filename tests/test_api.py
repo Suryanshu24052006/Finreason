@@ -78,3 +78,9 @@ def test_metrics_counts_calls(tmp_path):
     assert m["p50_latency_ms"] >= 0
     assert client.get("/health").json()["status"] == "ok"
     assert "Requests" in client.get("/monitor").text
+
+
+def test_oversized_cell_is_422(tmp_path):
+    table = [["", "2019"], ["net sales", "9" * 5000]]
+    r = make_client({}, tmp_path).post("/answer", json=body(table=table))
+    assert r.status_code == 422

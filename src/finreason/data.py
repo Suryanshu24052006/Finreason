@@ -15,6 +15,10 @@ FINQA_URLS: dict[str, str] = {
 }
 
 
+# Digests of the FinQA files this project's results were produced with.
+REFERENCE_CHECKSUMS = Path(__file__).resolve().parents[2] / "docs" / "finqa_checksums.txt"
+
+
 @dataclass(frozen=True)
 class Example:
     id: str
@@ -47,6 +51,7 @@ def download_finqa(dest: Path) -> dict[str, Path]:
     dest.mkdir(parents=True, exist_ok=True)
     checksum_file = dest / "CHECKSUMS"
     known = _read_checksums(checksum_file)
+    reference = _read_checksums(REFERENCE_CHECKSUMS)
     paths: dict[str, Path] = {}
     for split, url in FINQA_URLS.items():
         path = dest / f"{split}.json"
@@ -56,6 +61,11 @@ def download_finqa(dest: Path) -> dict[str, Path]:
         digest = _sha256(path)
         if path.name in known and known[path.name] != digest:
             raise RuntimeError(f"Checksum mismatch for {path}; delete it and re-download.")
+        if path.name in reference and reference[path.name] != digest:
+            raise RuntimeError(
+                f"{path.name} differs from the file these results were made with "
+                f"({REFERENCE_CHECKSUMS.name}); upstream FinQA may have changed."
+            )
         known[path.name] = digest
         paths[split] = path
     checksum_file.write_text("".join(f"{d}  {n}\n" for n, d in sorted(known.items())))

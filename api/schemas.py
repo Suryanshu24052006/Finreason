@@ -1,9 +1,14 @@
+from typing import Annotated
+
 from pydantic import BaseModel, Field, field_validator
+
+Cell = Annotated[str, Field(max_length=300)]
+Row = Annotated[list[Cell], Field(max_length=30)]
 
 
 class AnswerRequest(BaseModel):
     pre_text: str = Field(default="", max_length=20_000)
-    table: list[list[str]] = Field(max_length=500)
+    table: list[Row] = Field(max_length=500)
     post_text: str = Field(default="", max_length=20_000)
     question: str = Field(min_length=1, max_length=2_000)
 

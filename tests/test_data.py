@@ -48,3 +48,17 @@ def test_load_split_skips_records_without_qa(tmp_path):
     path = tmp_path / "broken.json"
     path.write_text('[{"id": "a", "pre_text": [], "post_text": [], "table": []}]')
     assert load_split(path) == []
+
+
+def test_download_verifies_committed_checksums(tmp_path, monkeypatch):
+    from finreason import data
+
+    dest = tmp_path / "finqa"
+    dest.mkdir()
+    for split in ("train", "dev", "test"):
+        (dest / f"{split}.json").write_text("[]")
+    reference = tmp_path / "reference.txt"
+    reference.write_text("0" * 64 + "  train.json\n")
+    monkeypatch.setattr(data, "REFERENCE_CHECKSUMS", reference)
+    with pytest.raises(RuntimeError, match="train.json"):
+        data.download_finqa(dest)

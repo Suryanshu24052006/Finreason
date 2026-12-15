@@ -112,3 +112,24 @@ def test_run_eval_records_completion_tokens(sample_examples, tmp_path):
     first = json.loads(out.read_text().splitlines()[0])
     assert first["completion_tokens"] == len(first["output"].split())
     assert first["batch_size"] == 3  # all three fixture questions ran in one batch
+
+
+def test_summary_empty_category_is_na(sample_examples, tmp_path):
+    split_dir = tmp_path / "test"
+    run_eval(sample_examples[:1], FakeGenerator(_outputs(sample_examples)), words, [], split_dir / "sft.jsonl")
+    assert "n/a" in render_summary(split_dir)
+
+
+def test_fill_markers_replaces_only_the_block():
+    from finreason.report import fill_markers
+
+    text = "intro\n<!-- results:start -->\nold\n<!-- results:end -->\noutro\n"
+    out = fill_markers(text, "results", "| a | b |\n")
+    assert out == "intro\n<!-- results:start -->\n| a | b |\n<!-- results:end -->\noutro\n"
+
+
+def test_fill_markers_missing_block_raises():
+    from finreason.report import fill_markers
+
+    with pytest.raises(ValueError):
+        fill_markers("no markers", "results", "x")

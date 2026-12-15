@@ -26,6 +26,10 @@ def _pct(x: float) -> str:
     return f"{100 * x:.1f}%"
 
 
+def _cell(group: dict) -> str:
+    return _pct(group["accuracy"]) if group["n"] else "n/a"
+
+
 def render_summary(split_dir: Path) -> str:
     results = {}
     for system in SYSTEMS:
@@ -48,8 +52,8 @@ def render_summary(split_dir: Path) -> str:
         s = summarize(rows)
         correct = [r.correct for r in rows]
         _, lo, hi = paired_bootstrap_diff(correct, [False] * len(correct))
-        src = " / ".join(_pct(s["by_source"][k]["accuracy"]) for k in ("table", "text", "both"))
-        steps = " / ".join(_pct(s["by_steps"][k]["accuracy"]) for k in ("1", "2", "3+"))
+        src = " / ".join(_cell(s["by_source"][k]) for k in ("table", "text", "both"))
+        steps = " / ".join(_cell(s["by_steps"][k]) for k in ("1", "2", "3+"))
         lines.append(
             f"| {system} | {_pct(s['accuracy'])} ({_pct(lo)}–{_pct(hi)}) | "
             f"{_pct(s['accuracy_lenient'])} | {_pct(s['valid_program_rate'])} | {src} | {steps} | {s['n']} |"
@@ -76,3 +80,13 @@ def render_summary(split_dir: Path) -> str:
             f"McNemar p = {p:.3g}, n = {len(ids)}"
         )
     return "\n".join(lines) + "\n"
+
+
+def fill_markers(text: str, name: str, content: str) -> str:
+    """Replace what sits between <!-- name:start --> and <!-- name:end --> with `content`."""
+    start, end = f"<!-- {name}:start -->\n", f"<!-- {name}:end -->"
+    i, j = text.find(start), text.find(end)
+    if i < 0 or j < i:
+        raise ValueError(f"README has no {name} markers")
+    body = content if content.endswith("\n") else content + "\n"
+    return text[: i + len(start)] + body + text[j:]

@@ -16,7 +16,7 @@
 - Quantizes the model to 8-bit and 4-bit and measures accuracy, latency and cost per 1,000
   questions against the hosted model. Served through a FastAPI service with request logging and a
   monitoring page, and a live demo on Hugging Face Spaces.
-- 80+ tests and CI. The interpreter reproduces the gold answer for all 8,281 FinQA programs.
+- 110+ tests and CI. The interpreter reproduces the gold answer for all 8,281 FinQA programs.
 
 A company that wants an assistant for analysts can call a large hosted model for every question,
 or host a small model itself. FinReason asks the question that decides it: **how close does a
@@ -25,30 +25,23 @@ cost per question?**
 
 ## Results
 
-> **Status:** code complete and tested; training and the final test runs are in progress.
-> Numbers are filled in from `results/summary.md` and `results/inference.md` once they exist.
-> Every number below comes from a file in `results/`.
+Every number here is copied from `results/` by `scripts/update_readme.py`; nothing is typed by hand.
+Systems: `base-zero` and `base-few` (Qwen3-1.7B, zero- and 3-shot), `sft` (fine-tuned),
+`grpo` (fine-tuned + RL), `hosted` (a 70B model over an API). Systems not yet run say so.
 
 ### Accuracy on the FinQA test set (1,147 questions)
 
-| System | Execution accuracy (95% CI) | Valid program | Table / text / both | 1 / 2 / 3+ steps |
-| --- | --- | --- | --- | --- |
-| Base, zero-shot | | | | |
-| Base, 3-shot | | | | |
-| Fine-tuned (SFT) | | | | |
-| **SFT + GRPO (FinReason)** | | | | |
-| Hosted 70B model, zero-shot | | | | |
+<!-- results:start -->
+_Test-set runs in progress._
+<!-- results:end -->
 
-Paired comparisons: _from `results/summary.md`._
+How the base model was chosen (validation only): `results/model_choice.md`.
 
 ### Inference: accuracy, speed and cost
 
-| Variant | Accuracy | Size | p50 / p95 latency | Cost per 1k questions |
-| --- | --- | --- | --- | --- |
-| bf16, RTX 4050 | | | | |
-| Q8_0, CPU | | | | |
-| Q4_K_M, CPU | | | | |
-| Hosted 70B | | n/a | | |
+<!-- inference:start -->
+_Quantization and the cost benchmark follow the GRPO run (`docs/quantize.md`)._
+<!-- inference:end -->
 
 ## How it works
 

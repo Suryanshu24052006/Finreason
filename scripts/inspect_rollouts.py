@@ -14,6 +14,8 @@ def main() -> None:
     args = p.parse_args()
 
     records = [json.loads(line) for line in (args.run / "rollouts.jsonl").read_text().splitlines() if line]
+    if not records:
+        raise SystemExit(f"No rollout records in {args.run / 'rollouts.jsonl'}.")
     samples = [s for r in records for s in r.get("samples", [])]
     stats = analyze_rollouts(samples)
     first = records[: max(1, len(records) // 10)]
