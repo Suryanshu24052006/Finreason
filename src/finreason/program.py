@@ -32,6 +32,7 @@ CONSTANTS: dict[str, float] = {
 
 _STEP = re.compile(r"\s*([a-z_]+)\(([^(),]*),([^(),]*)\)\s*(,|$)")
 _MAX_ABS = 1e300
+_NUMBER = re.compile(r"-?(\d{1,3}(,\d{3})+|\d+)(\.\d+)?$|-?\.\d+$", re.ASCII)
 _DOUBLED = re.compile(r"^\s*([^()]*\d[^()]*?)\s*\(.*\)\s*$")
 
 
@@ -57,14 +58,15 @@ def parse_number(text: str) -> float | None:
         first = parse_number(doubled.group(1))
         if first is not None:
             return first
-    cleaned = text.strip().replace("$", "").replace(",", "").replace("%", "").replace(" ", "")
+    cleaned = text.strip().replace("$", "").replace("%", "").replace(" ", "")
     negative = cleaned.startswith("(") and cleaned.endswith(")")
     if negative:
         cleaned = cleaned[1:-1]
-    try:
-        value = float(cleaned)
-    except ValueError:
+        if cleaned.startswith("-"):
+            return None
+    if not _NUMBER.match(cleaned):
         return None
+    value = float(cleaned.replace(",", ""))
     if not math.isfinite(value):
         return None
     return -value if negative else value
@@ -128,7 +130,7 @@ def _normalize(name: str) -> str:
 
 def _row_values(name: str, table: list[list[str]]) -> list[float]:
     wanted = _normalize(name)
-    for row in table:
+    for row in reversed(table):  # FinQA's executor uses the last row with this name
         if row and _normalize(row[0]) == wanted:
             values = [v for v in (_executor_number(cell) for cell in row[1:]) if v is not None]
             if not values:

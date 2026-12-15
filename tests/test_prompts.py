@@ -80,3 +80,4 @@ def test_extract_program():
     assert extract_program("Program: add(1, 2") is None
     assert extract_program("") is None
     assert extract_program("**Program:** divide(#0, 5) ") == "divide(#0, 5)"
+    assert extract_program("Program: add(1, 2).") == "add(1, 2)"

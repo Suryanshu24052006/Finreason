@@ -21,6 +21,11 @@ TABLE = [["", "2019", "2018"], ["net sales", "$100", "$50"], ["Operating  Income
         ("22% ( 22 % )", 22.0),
         ("-170.6 ( 170.6 )", -170.6),
         ("$ -96.1 ( 96.1 )", -96.1),
+        ("(-5)", None),
+        ("1_000", None),
+        ("1,2,3", None),
+        ("1e3", None),
+        ("\u0661\u0662", None),
         ("-", None),
         ("n/a", None),
         ("", None),
@@ -67,6 +72,12 @@ def test_table_percent_cells_are_fractions():
     # FinQA's executor reads "22% ( 22 % )" in a table row as 0.22, as it does for arguments.
     table = [["", "2016", "2015"], ["tax rate", "22% ( 22 % )", "26% ( 26 % )"]]
     assert execute("table_average(tax rate, none)", table) == pytest.approx(0.24)
+
+
+def test_duplicate_row_names_use_the_last_match():
+    # FinQA's executor takes the last row with a matching name.
+    table = [["", "q"], ["first quarter", "10"], ["first quarter", "20"]]
+    assert execute("table_max(first quarter, none)", table) == 20
 
 
 def test_greater_yes_no():

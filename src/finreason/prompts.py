@@ -108,7 +108,7 @@ def extract_program(output: str) -> str | None:
         match = _PROGRAM_LINE.search(line)
         if not match:
             continue
-        candidate = line[match.end():].strip().strip("*`").strip()
+        candidate = line[match.end():].strip().strip("*`").strip().rstrip(".").strip()
         try:
             parse_program(candidate)
         except ProgramError:
