@@ -1,0 +1,5 @@
+{
+ "generator": "Qwen/Qwen3-1.7B+runs/sft-r16-s200/adapter",
+ "few_shot": [],
+ "budget": 1577
+}

@@ -29,6 +29,24 @@ Every number below is copied from `results/` by `scripts/update_readme.py`; noth
 Each system is scored once on the test split; choices are made on validation only.
 
 <!-- results:start -->
+### Accuracy on the FinQA test split
+
+| system | accuracy (95% CI) | lenient | valid program | table / text / both | 1 / 2 / 3+ steps | n |
+| --- | --- | --- | --- | --- | --- | --- |
+| base-zero | 11.2% (9.3%–13.0%) | 11.9% | 73.4% | 12.0% / 9.5% / 10.1% | 17.1% / 3.9% / 0.0% | 1147 |
+| base-few | 29.1% (26.5%–31.7%) | 31.3% | 87.4% | 34.6% / 18.0% / 24.7% | 44.5% / 10.3% / 1.2% | 1147 |
+| sft | 65.0% (62.2%–67.7%) | 66.8% | 99.7% | 69.7% / 62.5% / 48.7% | 71.1% / 61.6% / 34.5% | 1147 |
+
+Accuracy on trimmed pages (context over the token budget) vs the rest:
+
+- base-zero: trimmed pages 4.8% of 62; other pages 11.5% of 1085
+- base-few: trimmed pages 26.4% of 610; other pages 32.2% of 537
+- sft: trimmed pages 53.2% of 62; other pages 65.7% of 1085
+
+Paired comparisons (same questions):
+
+- sft vs base-zero: +53.9 points (95% CI +50.8 to +56.9), McNemar p = 1.74e-163, n = 1147
+- sft vs base-few: +35.9 points (95% CI +32.8 to +38.9), McNemar p = 6.97e-94, n = 1147
 <!-- results:end -->
 
 <!-- preliminary:start -->
@@ -64,7 +82,8 @@ shared pages cannot help either of them, and the comparison stands.
    first and the table is kept (`results/token_stats.md`).
 4. **SFT.** QLoRA (4-bit NF4, LoRA r=16 on all linear layers), loss on the program only.
 5. **GRPO.** Starts from the SFT adapter; 4 samples per question; reward 1.0 for a correct answer,
-   0.1 for a valid program with the wrong answer, 0 otherwise; KL penalty to the SFT model.
+   0.1 for a valid program with the wrong answer, 0 otherwise; no KL penalty (beta = 0, as in DAPO and
+   Dr. GRPO): with LoRA on top of the SFT adapter, a KL term would pull towards the base model, not SFT.
    Samples are logged and checked for reward hacking, including how often all samples for a question
    get the same reward (no learning signal); the report is written to `results/reward_hacking.md`
    after the run.
