@@ -48,7 +48,10 @@ def train_grpo(
     train_examples: list[Example] | None = None,
     runs_dir: Path = Path("runs"),
     data_dir: Path = Path("data/finqa"),
+    resume: bool = False,
 ) -> Path:
+    """Train from the SFT adapter. With resume=True, continue from the last checkpoint in
+    runs/<name>/trainer (saved every `save_steps`) and keep the existing logs."""
     import torch
     from datasets import Dataset
     from peft import PeftModel
@@ -89,10 +92,13 @@ def train_grpo(
         ]
     )
 
-    kwargs: dict = {"dtype": torch.bfloat16, "use_kernels": False}
+    use_cuda = torch.cuda.is_available()
+    bf16 = use_cuda and torch.cuda.is_bf16_supported()
+    dtype = torch.bfloat16 if bf16 else (torch.float16 if use_cuda else torch.float32)
+    kwargs: dict = {"dtype": dtype, "use_kernels": False}
     if cfg["load_4bit"]:
         kwargs["quantization_config"] = BitsAndBytesConfig(
-            load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=torch.bfloat16
+            load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=dtype
         )
         kwargs["device_map"] = "auto"
     base = AutoModelForCausalLM.from_pretrained(cfg["model"], **kwargs)
@@ -100,8 +106,11 @@ def train_grpo(
 
     metrics_path = run_dir / "metrics.jsonl"
     rollouts_path = run_dir / "rollouts.jsonl"
-    for path in (metrics_path, rollouts_path):
-        path.write_text("", encoding="utf-8")
+    checkpoints = sorted((run_dir / "trainer").glob("checkpoint-*"))
+    resume = resume and bool(checkpoints)
+    if not resume:
+        for path in (metrics_path, rollouts_path):
+            path.write_text("", encoding="utf-8")
 
     class JsonlLogger(TrainerCallback):
         def on_log(self, args, state, control, logs=None, **kw):
@@ -120,8 +129,9 @@ def train_grpo(
         gradient_accumulation_steps=cfg["grad_accum"],
         max_steps=cfg["max_steps"],
         logging_steps=5,
-        save_steps=100,
-        bf16=torch.cuda.is_available(),
+        save_steps=cfg.get("save_steps", 100),
+        bf16=bf16,
+        fp16=use_cuda and not bf16,  # T4 and other pre-Ampere GPUs have no bf16
         gradient_checkpointing=True,
         seed=cfg["seed"],
         report_to="none",
@@ -134,7 +144,7 @@ def train_grpo(
         processing_class=tokenizer,
         callbacks=[JsonlLogger()],
     )
-    trainer.train()
+    trainer.train(resume_from_checkpoint=resume or None)
     adapter_dir = run_dir / "adapter"
     trainer.model.save_pretrained(adapter_dir)
     tokenizer.save_pretrained(adapter_dir)

@@ -17,13 +17,14 @@ def main() -> None:
     p.add_argument("--sft-adapter", type=Path, required=True)
     p.add_argument("--model")
     p.add_argument("--max-steps", type=int)
+    p.add_argument("--resume", action="store_true", help="continue from the last checkpoint")
     args = p.parse_args()
     cfg = yaml.safe_load(args.config.read_text())
     if args.model:
         cfg["model"] = args.model
     if args.max_steps:
         cfg["max_steps"] = args.max_steps
-    print(f"adapter: {train_grpo(cfg, args.sft_adapter)}")
+    print(f"adapter: {train_grpo(cfg, args.sft_adapter, resume=args.resume)}")
 
 
 if __name__ == "__main__":

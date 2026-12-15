@@ -107,6 +107,8 @@ def summarize(rows: list[Scored]) -> dict:
         "accuracy_lenient": sum(r.correct_lenient for r in rows) / n,
         "valid_program_rate": sum(r.error != "invalid_program" for r in rows) / n,
         "trimmed_rate": sum(r.trimmed for r in rows) / n,
+        "trimmed": _accuracy([r for r in rows if r.trimmed]),
+        "untrimmed": _accuracy([r for r in rows if not r.trimmed]),
         "by_source": by_source,
         "by_steps": by_steps,
         "errors": {e: counts.get(e, 0) for e in ERROR_TYPES},

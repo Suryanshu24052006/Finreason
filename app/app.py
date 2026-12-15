@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import time
 from pathlib import Path
 
@@ -15,12 +16,13 @@ from finreason.data import Example
 from finreason.evaluate import user_budget
 from finreason.program import ProgramError, trace
 from finreason.prompts import build_context, build_messages, extract_program, table_to_markdown
+from finreason.tables import parse_table_text
 
 REPO = os.environ.get("FINREASON_REPO", "Suryanshu24052006/finreason-1.5b-gguf")
 FILE = os.environ.get("FINREASON_FILE", "finreason-q4_k_m.gguf")
 EXAMPLES = json.loads((Path(__file__).parent / "examples.json").read_text(encoding="utf-8"))
 
-llm = Llama(model_path=hf_hub_download(REPO, FILE), n_ctx=2048, n_threads=os.cpu_count(), verbose=False)
+llm = Llama(model_path=hf_hub_download(REPO, FILE), n_ctx=2304, n_threads=os.cpu_count(), verbose=False)
 
 
 def count(text: str) -> int:
@@ -28,22 +30,7 @@ def count(text: str) -> int:
 
 
 BUDGET = user_budget(count, [])
-
-
-def parse_table(text: str) -> list[list[str]]:
-    """Accept a pasted Markdown table or tab/comma-separated rows."""
-    rows = []
-    for line in text.strip().splitlines():
-        line = line.strip()
-        if not line or set(line) <= set("|-: "):
-            continue
-        if line.startswith("|"):
-            rows.append([c.strip() for c in line.strip("|").split("|")])
-        elif "\t" in line:
-            rows.append([c.strip() for c in line.split("\t")])
-        else:
-            rows.append([c.strip() for c in line.split(",")])
-    return rows
+_SENTENCE = re.compile(r"(?<=[.!?])\s+")
 
 
 def load_example(index: int):
@@ -55,10 +42,14 @@ def answer(pre_text: str, table_text: str, post_text: str, question: str):
     if not question.strip():
         yield "", "Please type a question.", [], ""
         return
-    table = parse_table(table_text)
-    ex = Example(id="demo", pre_text=[pre_text], table=table, post_text=[post_text],
-                 question=question.strip(), program="", answer=0.0, gold_inds={})
+    table = parse_table_text(table_text)
+    ex = Example(id="demo", pre_text=_SENTENCE.split(pre_text.strip()), table=table,
+                 post_text=_SENTENCE.split(post_text.strip()), question=question.strip(),
+                 program="", answer=0.0, gold_inds={})
     ctx = build_context(ex, count, BUDGET)
+    if count(ctx.text) > BUDGET:
+        yield "", "The question and table header alone are too long for the model's context.", [], ""
+        return
     messages = build_messages(ex, count, [], BUDGET)
     began, text = time.perf_counter(), ""
     for chunk in llm.create_chat_completion(messages=messages, temperature=0.0, max_tokens=256, stream=True):
@@ -95,7 +86,7 @@ with gr.Blocks(title="FinReason") as demo:
     with gr.Row():
         with gr.Column():
             pre = gr.Textbox(label="Text before the table", lines=4)
-            table = gr.Textbox(label="Table (Markdown, or comma/tab separated)", lines=6)
+            table = gr.Textbox(label="Table (Markdown, tab-separated, or CSV with quoted numbers)", lines=6)
             post = gr.Textbox(label="Text after the table", lines=3)
             question = gr.Textbox(label="Question")
             go = gr.Button("Answer", variant="primary")

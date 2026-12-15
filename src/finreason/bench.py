@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import threading
 from pathlib import Path
 
 import numpy as np
@@ -26,13 +27,23 @@ def latency_percentiles(latencies_ms: list[float]) -> tuple[float, float]:
     return float(p50), float(p95)
 
 
+def tokens_per_second(rows: list[dict]) -> float:
+    """Generated tokens per second of wall time, from rows with latency_ms and completion_tokens."""
+    seconds = sum(r["latency_ms"] for r in rows) / 1000
+    return sum(r["completion_tokens"] for r in rows) / seconds
+
+
 class LlamaCppGenerator:
-    """GGUF model through llama-cpp-python; one question at a time, greedy."""
+    """GGUF model through llama-cpp-python; one question at a time, greedy.
+
+    A Llama object is not thread-safe, so calls are serialized with a lock (the API serves
+    requests from a thread pool).
+    """
 
     batch_size = 1
 
     def __init__(self, gguf: Path, n_threads: int | None = None, n_gpu_layers: int = 0,
-                 max_new_tokens: int = 256, n_ctx: int = 2048):
+                 max_new_tokens: int = 256, n_ctx: int = 2304):
         from llama_cpp import Llama
 
         self.name = f"gguf:{Path(gguf).name}"
@@ -42,16 +53,21 @@ class LlamaCppGenerator:
             n_gpu_layers=n_gpu_layers, verbose=False,
         )
         self.completion_tokens: list[int] = []
+        self._lock = threading.Lock()
 
     def count_tokens(self, text: str) -> int:
-        return len(self.llm.tokenize(text.encode(), add_bos=False))
+        with self._lock:
+            return len(self.llm.tokenize(text.encode(), add_bos=False))
 
     def generate(self, batch: list[list[dict]]) -> list[str]:
-        outputs = []
-        for messages in batch:
-            result = self.llm.create_chat_completion(
-                messages=messages, temperature=0.0, max_tokens=self.max_new_tokens
-            )
-            self.completion_tokens.append(result["usage"]["completion_tokens"])
-            outputs.append(result["choices"][0]["message"]["content"])
+        outputs, tokens = [], []
+        with self._lock:
+            for messages in batch:
+                result = self.llm.create_chat_completion(
+                    messages=messages, temperature=0.0, max_tokens=self.max_new_tokens
+                )
+                tokens.append(result["usage"]["completion_tokens"])
+                outputs.append(result["choices"][0]["message"]["content"])
+            self.completion_tokens.extend(tokens)
+            self.last_completion_tokens = tokens
         return outputs

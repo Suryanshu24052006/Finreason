@@ -73,10 +73,12 @@ def train_sft(
     dataset = build_sft_dataset(train_examples, count, user_budget(count, []))
 
     use_cuda = torch.cuda.is_available()
-    model_kwargs: dict = {"dtype": torch.bfloat16 if use_cuda else torch.float32, "use_kernels": False}
+    bf16 = use_cuda and torch.cuda.is_bf16_supported()
+    dtype = torch.bfloat16 if bf16 else (torch.float16 if use_cuda else torch.float32)
+    model_kwargs: dict = {"dtype": dtype, "use_kernels": False}
     if cfg["load_4bit"]:
         model_kwargs["quantization_config"] = BitsAndBytesConfig(
-            load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=torch.bfloat16
+            load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=dtype
         )
         model_kwargs["device_map"] = "auto"
     model = AutoModelForCausalLM.from_pretrained(cfg["model"], **model_kwargs)
@@ -109,7 +111,8 @@ def train_sft(
         warmup_steps=cfg["warmup_ratio"],  # a float in [0, 1) is a ratio in transformers 5
         logging_steps=1 if cfg.get("max_steps", -1) > 0 else 10,
         save_strategy="no",
-        bf16=use_cuda,
+        bf16=bf16,
+        fp16=use_cuda and not bf16,
         gradient_checkpointing=cfg["gradient_checkpointing"],
         max_length=cfg["max_length"],
         seed=cfg["seed"],

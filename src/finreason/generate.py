@@ -35,6 +35,7 @@ class FakeGenerator:
         for messages in batch:
             user = messages[-1]["content"]
             results.append(next((v for k, v in self.outputs.items() if k in user), ""))
+        self.last_completion_tokens = [len(r.split()) for r in results]
         return results
 
 
@@ -94,6 +95,8 @@ class HFGenerator:
                 pad_token_id=self.tokenizer.pad_token_id,
             )
         new_tokens = out[:, enc["input_ids"].shape[1]:]
+        pad = self.tokenizer.pad_token_id
+        self.last_completion_tokens = [int((row != pad).sum()) for row in new_tokens]
         return self.tokenizer.batch_decode(new_tokens, skip_special_tokens=True)
 
 
@@ -142,4 +145,5 @@ class GroqGenerator:
         raise RuntimeError("unreachable")
 
     def generate(self, batch: list[list[dict]]) -> list[str]:
+        self.last_completion_tokens = None
         return [self._call(messages) for messages in batch]

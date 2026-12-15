@@ -69,3 +69,46 @@ def test_summary_marks_not_run(sample_examples, tmp_path):
     assert "| base-zero | 33.3%" in text
     assert "| sft | 100.0%" in text
     assert "sft vs base-zero: +66.7 points" in text
+
+
+def test_resume_refuses_a_different_model(sample_examples, tmp_path):
+    out = tmp_path / "sft.jsonl"
+    run_eval(sample_examples, FakeGenerator(_outputs(sample_examples)), words, [], out)
+    other = FakeGenerator({})
+    other.name = "another-model"
+    with pytest.raises(ValueError, match="another-model"):
+        run_eval(sample_examples, other, words, [], out)
+
+
+def test_resume_drops_a_partial_last_line(sample_examples, tmp_path):
+    out = tmp_path / "base-zero.jsonl"
+    run_eval(sample_examples[:2], FakeGenerator(_outputs(sample_examples)), words, [], out)
+    with out.open("a", encoding="utf-8") as fh:
+        fh.write('{"id": "SAMPLE/2019/page_31.pdf-3", "prog')  # killed mid-write
+    rows = run_eval(sample_examples, FakeGenerator(_outputs(sample_examples)), words, [], out)
+    assert len(rows) == 3
+    assert all(json.loads(line) for line in out.read_text().splitlines())
+    assert len(out.read_text().splitlines()) == 3
+
+
+def test_summary_treats_empty_file_as_not_run(sample_examples, tmp_path):
+    split_dir = tmp_path / "test"
+    run_eval(sample_examples, FakeGenerator(_outputs(sample_examples)), words, [], split_dir / "sft.jsonl")
+    (split_dir / "hosted.jsonl").write_text("")
+    text = render_summary(split_dir)
+    assert "| hosted | not run |" in text
+
+
+def test_summary_reports_trimmed_accuracy(sample_examples, tmp_path):
+    split_dir = tmp_path / "test"
+    run_eval(sample_examples, FakeGenerator(_outputs(sample_examples)), words, [], split_dir / "sft.jsonl")
+    assert "trimmed pages" in render_summary(split_dir)
+
+
+def test_run_eval_records_completion_tokens(sample_examples, tmp_path):
+    out = tmp_path / "x.jsonl"
+    gen = FakeGenerator(_outputs(sample_examples))
+    run_eval(sample_examples, gen, words, [], out)
+    first = json.loads(out.read_text().splitlines()[0])
+    assert first["completion_tokens"] == len(first["output"].split())
+    assert first["batch_size"] == 3  # all three fixture questions ran in one batch

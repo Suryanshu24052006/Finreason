@@ -8,5 +8,6 @@ temperature: 0.9
 per_device_batch: 4
 grad_accum: 4
 max_steps: 500
+save_steps: 50
 load_4bit: true
 seed: 42

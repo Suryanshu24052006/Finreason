@@ -27,7 +27,13 @@ def _pct(x: float) -> str:
 
 
 def render_summary(split_dir: Path) -> str:
-    results = {s: load_rows(split_dir / f"{s}.jsonl") for s in SYSTEMS if (split_dir / f"{s}.jsonl").exists()}
+    results = {}
+    for system in SYSTEMS:
+        path = split_dir / f"{system}.jsonl"
+        if path.exists():
+            rows = load_rows(path)
+            if rows:  # an empty file (e.g. a run that failed on its first call) counts as not run
+                results[system] = rows
     lines = [
         f"# Results: {split_dir.name} split",
         "",
@@ -48,11 +54,19 @@ def render_summary(split_dir: Path) -> str:
             f"| {system} | {_pct(s['accuracy'])} ({_pct(lo)}–{_pct(hi)}) | "
             f"{_pct(s['accuracy_lenient'])} | {_pct(s['valid_program_rate'])} | {src} | {steps} | {s['n']} |"
         )
+    lines += ["", "Accuracy on trimmed pages (context over the token budget) vs the rest:", ""]
+    for system, rows in results.items():
+        s = summarize(list(rows.values()))
+        t, u = s["trimmed"], s["untrimmed"]
+        trimmed = f"{_pct(t['accuracy'])} of {t['n']}" if t["n"] else "none"
+        lines.append(f"- {system}: trimmed pages {trimmed}; other pages {_pct(u['accuracy'])} of {u['n']}")
     lines += ["", "Paired comparisons (same questions):", ""]
     for a, b in COMPARISONS:
         if a not in results or b not in results:
             continue
         ids = sorted(set(results[a]) & set(results[b]))
+        if not ids:
+            continue
         xa = [results[a][i].correct for i in ids]
         xb = [results[b][i].correct for i in ids]
         diff, lo, hi = paired_bootstrap_diff(xa, xb)

@@ -21,7 +21,7 @@
    pip install llama-cpp-python
    python scripts/run_eval.py --system grpo --split test --yes --name q8-cpu --gguf models/finreason-q8_0.gguf
    python scripts/run_eval.py --system grpo --split test --yes --name q4-cpu --gguf models/finreason-q4_k_m.gguf
-   python scripts/run_eval.py --system grpo --split test --yes --name bf16-gpu --model models/finreason-merged
+   python scripts/run_eval.py --system grpo --split test --yes --name bf16-gpu --model models/finreason-merged --batch-size 1
    python scripts/bench.py --variant bf16-gpu=models/finreason-merged --variant q8-cpu=models/finreason-q8_0.gguf --variant q4-cpu=models/finreason-q4_k_m.gguf
    ```
 
