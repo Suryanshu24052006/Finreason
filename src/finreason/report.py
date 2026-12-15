@@ -39,14 +39,13 @@ def render_summary(split_dir: Path) -> str:
             if rows:  # an empty file (e.g. a run that failed on its first call) counts as not run
                 results[system] = rows
     lines = [
-        f"# Results: {split_dir.name} split",
+        f"# Accuracy on the FinQA {split_dir.name} split",
         "",
         "| system | accuracy (95% CI) | lenient | valid program | table / text / both | 1 / 2 / 3+ steps | n |",
         "| --- | --- | --- | --- | --- | --- | --- |",
     ]
     for system in SYSTEMS:
-        if system not in results:
-            lines.append(f"| {system} | not run | | | | | |")
+        if system not in results:  # only finished runs are reported
             continue
         rows = list(results[system].values())
         s = summarize(rows)

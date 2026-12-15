@@ -65,7 +65,7 @@ def test_summary_marks_not_run(sample_examples, tmp_path):
     good = {ex.question: f"Program: {ex.program}" for ex in sample_examples}
     run_eval(sample_examples, FakeGenerator(good), words, [], split_dir / "sft.jsonl")
     text = render_summary(split_dir)
-    assert "| hosted | not run |" in text
+    assert "hosted" not in text and "not run" not in text
     assert "| base-zero | 33.3%" in text
     assert "| sft | 100.0%" in text
     assert "sft vs base-zero: +66.7 points" in text
@@ -96,7 +96,7 @@ def test_summary_treats_empty_file_as_not_run(sample_examples, tmp_path):
     run_eval(sample_examples, FakeGenerator(_outputs(sample_examples)), words, [], split_dir / "sft.jsonl")
     (split_dir / "hosted.jsonl").write_text("")
     text = render_summary(split_dir)
-    assert "| hosted | not run |" in text
+    assert "hosted" not in text and "not run" not in text
 
 
 def test_summary_reports_trimmed_accuracy(sample_examples, tmp_path):

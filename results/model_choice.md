@@ -1,4 +1,4 @@
-# Base model choice (validation split, first 300 questions, greedy, non-thinking mode)
+# Choosing the base model (validation split, 300 questions, greedy decoding)
 
 | Model | Zero-shot accuracy | Zero-shot valid programs | 3-shot accuracy | 3-shot valid programs |
 | --- | --- | --- | --- | --- |

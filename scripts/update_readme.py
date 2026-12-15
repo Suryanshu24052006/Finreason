@@ -6,8 +6,9 @@ from finreason.report import fill_markers
 
 
 def _body(path: Path) -> str:
+    """The results file with its title demoted to a README sub-heading."""
     lines = path.read_text(encoding="utf-8").splitlines()
-    return "\n".join(line for line in lines if not line.startswith("# ")).strip() + "\n"
+    return "\n".join("##" + line if line.startswith("# ") else line for line in lines).strip() + "\n"
 
 
 def main() -> None:

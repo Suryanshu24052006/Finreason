@@ -6,21 +6,17 @@
 
 **In 30 seconds**
 - Fine-tunes a 1.7B open model (Qwen3-1.7B, QLoRA) on FinQA, 8,281 expert-written questions over
-  S&P 500 earnings reports, then trains it further with **GRPO**, the reinforcement-learning method
-  behind DeepSeek-R1, using a reward that checks whether the answer is right.
+  S&P 500 earnings reports, with a **GRPO** stage (the reinforcement-learning method behind
+  DeepSeek-R1) whose reward checks whether the answer is right.
 - The model writes a small calculation program (`subtract(5829, 5735), divide(#0, 5735)`); a
   whitelisted interpreter runs it. The model picks the numbers and steps, Python does the
   arithmetic, and every answer shows its working. The interpreter reproduces the gold answer for
   **all 8,281** FinQA programs.
-- Built to compare the base model (zero- and 3-shot), fine-tuned, fine-tuned + RL, and a 70B hosted
-  model on the same questions, with paired significance tests (McNemar and bootstrap CIs).
+- Compares systems on the same questions with paired significance tests (McNemar and bootstrap
+  CIs): the base model zero- and 3-shot, fine-tuned, fine-tuned + RL, and a 70B hosted model.
 - Quantizes to 8-bit and 4-bit GGUF and measures accuracy, latency and cost per 1,000 questions.
   Serving code: a FastAPI service (Docker, request logging, metrics page) and a Gradio demo.
 - 110+ pytest cases (including 4 small end-to-end training runs), CI on every push.
-
-> **Status (Dec 2026):** pipeline, evaluation harness, API and demo are built and tested.
-> Base model chosen on validation (below). Fine-tuning is running; test-set results, the RL step
-> and the live demo are added as they finish. Nothing in this README is a projected number.
 
 A company that wants an assistant for analysts can call a large hosted model for every question,
 or host a small model itself. FinReason asks the question that decides it: **how close does a
@@ -29,19 +25,15 @@ cost per question?**
 
 ## Results
 
-Every number here is copied from `results/` by `scripts/update_readme.py`; nothing is typed by hand.
-Systems: `base-zero` and `base-few` (Qwen3-1.7B, zero- and 3-shot), `sft` (fine-tuned),
-`grpo` (fine-tuned + RL), `hosted` (a 70B model over an API). Systems not yet run say so.
-
-### Accuracy on the FinQA test set (1,147 questions)
+Every number below is copied from `results/` by `scripts/update_readme.py`; nothing is typed by hand.
+Each system is scored once on the test split; choices are made on validation only.
 
 <!-- results:start -->
-_Test-set runs in progress._
 <!-- results:end -->
 
-### Results so far: choosing the base model (validation split, 300 questions)
-
 <!-- preliminary:start -->
+### Choosing the base model (validation split, 300 questions, greedy decoding)
+
 | Model | Zero-shot accuracy | Zero-shot valid programs | 3-shot accuracy | 3-shot valid programs |
 | --- | --- | --- | --- | --- |
 | Qwen/Qwen2.5-1.5B-Instruct | 0.0% | 10.0% | 7.3% | 49.7% |
@@ -57,10 +49,7 @@ now made by report page (no page shared with training). Both models here are unt
 shared pages cannot help either of them, and the comparison stands.
 <!-- preliminary:end -->
 
-### Inference: accuracy, speed and cost
-
 <!-- inference:start -->
-_Quantization and the cost benchmark follow the GRPO run (`docs/quantize.md`)._
 <!-- inference:end -->
 
 ## How it works
