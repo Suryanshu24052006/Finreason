@@ -3,9 +3,10 @@
 ![tests](https://github.com/Suryanshu24052006/finreason/actions/workflows/ci.yml/badge.svg)
 ![python](https://img.shields.io/badge/python-3.11%2B-blue)
 [![model](https://img.shields.io/badge/%F0%9F%A4%97%20model-finreason--1.7b--gguf-yellow)](https://huggingface.co/Suryanshu1000/finreason-1.7b-gguf)
+[![examples](https://img.shields.io/badge/worked-examples-2b6cb0)](https://huggingface.co/spaces/Suryanshu1000/finreason)
 ![license](https://img.shields.io/badge/license-MIT-green)
 
-**Model:** [Suryanshu1000/finreason-1.7b-gguf](https://huggingface.co/Suryanshu1000/finreason-1.7b-gguf) (Q8_0 GGUF, 1.8 GB, plus the LoRA adapter). Run the demo locally: `pip install -r app/requirements.txt && python app/app.py`.
+**Worked examples:** https://huggingface.co/spaces/Suryanshu1000/finreason (real test questions, each system's actual program). **Model:** [Suryanshu1000/finreason-1.7b-gguf](https://huggingface.co/Suryanshu1000/finreason-1.7b-gguf) (Q8_0 GGUF, 1.8 GB, plus the LoRA adapter). Run the demo locally: `pip install -r app/requirements.txt && python app/app.py`.
 
 **In 30 seconds**
 - Fine-tunes a 1.7B open model (Qwen3-1.7B, QLoRA) on FinQA, 8,281 expert-written questions over
