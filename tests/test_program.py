@@ -1,9 +1,9 @@
-import math
 from pathlib import Path
 
 import pytest
 
 from finreason.data import load_split
+from finreason.metrics import answers_match
 from finreason.program import ProgramError, Step, execute, parse_number, parse_program
 
 TABLE = [["", "2019", "2018"], ["net sales", "$100", "$50"], ["Operating  Income", "(10)", "20"]]
@@ -108,11 +108,7 @@ def test_gold_programs_reproduce_answers(train_path):
         except ProgramError as err:
             failures.append(f"{ex.id}\terror\t{err}")
             continue
-        if isinstance(ex.answer, str) or isinstance(pred, str):
-            ok = pred == ex.answer
-        else:
-            ok = math.isclose(pred, ex.answer, rel_tol=1e-3, abs_tol=1e-4)
-        if not ok:
+        if not answers_match(pred, ex.answer):
             failures.append(f"{ex.id}\twrong\t{pred} vs {ex.answer}")
     out = Path("results/interpreter_mismatches.txt")
     out.parent.mkdir(exist_ok=True)
