@@ -147,8 +147,14 @@ def _check(value: float) -> float:
 
 def execute(text: str, table: list[list[str]]) -> float | str:
     """Run a FinQA program and return its final result (a float, or "yes"/"no")."""
+    return trace(text, table)[-1][1]
+
+
+def trace(text: str, table: list[list[str]]) -> list[tuple[Step, float | str]]:
+    """Run a FinQA program and return every step with its result."""
+    steps = parse_program(text)
     results: list[float | str] = []
-    for step in parse_program(text):
+    for step in steps:
         a, b = step.args
         if step.op.startswith("table_"):
             values = _row_values(a, table)
@@ -178,4 +184,4 @@ def execute(text: str, table: list[list[str]]) -> float | str:
             else:  # greater
                 result = "yes" if x > y else "no"
         results.append(result if isinstance(result, str) else _check(result))
-    return results[-1]
+    return list(zip(steps, results))

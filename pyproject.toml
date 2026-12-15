@@ -29,6 +29,7 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 markers = [
   "data: needs the downloaded FinQA data",
   "gpu: needs a CUDA GPU",

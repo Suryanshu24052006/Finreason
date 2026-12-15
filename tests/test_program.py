@@ -127,3 +127,12 @@ def test_gold_programs_reproduce_answers(train_path):
     rate = 1 - len(failures) / len(examples)
     print(f"gold reproduction rate: {rate:.4f} ({len(failures)} mismatches)")
     assert rate >= 0.99
+
+
+def test_trace_returns_each_step_result():
+    from finreason.program import trace
+
+    steps = trace("subtract(5829, 5735), divide(#0, 5735)", [])
+    assert [s.op for s, _ in steps] == ["subtract", "divide"]
+    assert steps[0][1] == 94
+    assert steps[1][1] == pytest.approx(94 / 5735)
