@@ -19,7 +19,7 @@ from finreason.prompts import build_context, build_messages, extract_program, ta
 from finreason.tables import parse_table_text
 
 REPO = os.environ.get("FINREASON_REPO", "Suryanshu24052006/finreason-1.7b-gguf")
-FILE = os.environ.get("FINREASON_FILE", "finreason-q4_k_m.gguf")
+FILE = os.environ.get("FINREASON_FILE", "finreason-q8_0.gguf")
 EXAMPLES = json.loads((Path(__file__).parent / "examples.json").read_text(encoding="utf-8"))
 
 llm = Llama(model_path=hf_hub_download(REPO, FILE), n_ctx=2304, n_threads=os.cpu_count(), verbose=False)
