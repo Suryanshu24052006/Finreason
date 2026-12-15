@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "finreason"
+version = "0.1.0"
+description = "A small LLM fine-tuned and RL-trained to answer numeric questions on financial reports"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = ["numpy>=1.26", "scipy>=1.11", "pyyaml>=6"]
+
+[project.optional-dependencies]
+train = [
+  "torch>=2.4",
+  "transformers>=4.46",
+  "peft>=0.13",
+  "trl>=0.12",
+  "bitsandbytes>=0.44",
+  "datasets>=3.0",
+  "accelerate>=1.0",
+]
+serve = ["fastapi>=0.115", "uvicorn>=0.30", "gradio>=5.0", "httpx>=0.27"]
+dev = ["pytest>=8", "ruff>=0.6", "httpx>=0.27"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+  "data: needs the downloaded FinQA data",
+  "gpu: needs a CUDA GPU",
+  "slow: downloads or trains a tiny model",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

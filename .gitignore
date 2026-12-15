@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.superpowers/
+data/
+runs/
+models/
+mlruns/
+logs/
+*.gguf
+.env

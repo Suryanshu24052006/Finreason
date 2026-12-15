@@ -1,0 +1,38 @@
+[
+  {
+    "id": "SAMPLE/2019/page_10.pdf-1",
+    "pre_text": ["the following table shows net sales by year .", "amounts are in millions ."],
+    "post_text": ["net sales grew on higher volume ."],
+    "table": [["", "2019", "2018"], ["net sales", "$ 5829", "$ 5735"], ["operating income", "$ 1200", "$ 1100"]],
+    "qa": {
+      "question": "what was the percentage change in net sales from 2018 to 2019?",
+      "program": "subtract(5829, 5735), divide(#0, 5735)",
+      "gold_inds": {"table_1": "the net sales of 2019 is $ 5829 ; the net sales of 2018 is $ 5735 ;"},
+      "exe_ans": 0.01639
+    }
+  },
+  {
+    "id": "SAMPLE/2019/page_22.pdf-2",
+    "pre_text": ["the company repurchased 1.5 million shares during the year .", "the average price paid per share was $ 40 ."],
+    "post_text": [],
+    "table": [["", "2019"], ["shares outstanding", "100"]],
+    "qa": {
+      "question": "what was the total cost of the share repurchases, in millions?",
+      "program": "multiply(1.5, 40)",
+      "gold_inds": {"text_0": "the company repurchased 1.5 million shares during the year .", "text_1": "the average price paid per share was $ 40 ."},
+      "exe_ans": 60.0
+    }
+  },
+  {
+    "id": "SAMPLE/2019/page_31.pdf-3",
+    "pre_text": ["revenue by segment is shown below ."],
+    "post_text": ["segment b includes acquisitions made in 2019 ."],
+    "table": [["", "2019", "2018"], ["segment a", "300", "250"], ["segment b", "200", "260"]],
+    "qa": {
+      "question": "was segment a revenue in 2019 greater than in 2018?",
+      "program": "greater(300, 250)",
+      "gold_inds": {"table_1": "the segment a of 2019 is 300 ; the segment a of 2018 is 250 ;"},
+      "exe_ans": "yes"
+    }
+  }
+]
