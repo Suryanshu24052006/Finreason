@@ -1,0 +1,2 @@
+DISH/2014/page_64.pdf-1	wrong	68.685 vs 51.8
+DISH/2014/page_64.pdf-2	wrong	62.42 vs 38.02
