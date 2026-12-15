@@ -1,0 +1,17 @@
+name: sft-r16
+model: Qwen/Qwen2.5-1.5B-Instruct
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.05
+target_modules: all-linear
+load_4bit: true
+lr: 2.0e-4
+scheduler: cosine
+warmup_ratio: 0.03
+epochs: 2
+max_steps: -1
+per_device_batch: 2
+grad_accum: 8
+max_length: 2048
+gradient_checkpointing: true
+seed: 42

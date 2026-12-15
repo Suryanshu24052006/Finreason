@@ -58,7 +58,7 @@ class HFGenerator:
         self.tokenizer = AutoTokenizer.from_pretrained(model_id, padding_side="left")
         if self.tokenizer.pad_token is None:
             self.tokenizer.pad_token = self.tokenizer.eos_token
-        kwargs: dict = {"torch_dtype": torch.bfloat16, "device_map": "auto"}
+        kwargs: dict = {"dtype": torch.bfloat16, "device_map": "auto", "use_kernels": False}
         if load_4bit:
             kwargs["quantization_config"] = BitsAndBytesConfig(
                 load_in_4bit=True,
