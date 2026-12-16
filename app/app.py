@@ -18,7 +18,7 @@ from finreason.program import ProgramError, trace
 from finreason.prompts import build_context, build_messages, extract_program, table_to_markdown
 from finreason.tables import parse_table_text
 
-REPO = os.environ.get("FINREASON_REPO", "Suryanshu24052006/finreason-1.7b-gguf")
+REPO = os.environ.get("FINREASON_REPO", "Suryanshu1000/finreason-1.7b-gguf")
 FILE = os.environ.get("FINREASON_FILE", "finreason-q8_0.gguf")
 EXAMPLES = json.loads((Path(__file__).parent / "examples.json").read_text(encoding="utf-8"))
 

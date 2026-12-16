@@ -52,6 +52,9 @@ Paired comparisons (same questions):
 inside the noise (p = 0.39): on a model that already scores 65%, about 60% of questions gave all four
 samples the same reward, so there was little to learn from in 120 steps (`results/reward_hacking.md`).
 
+**On a new page.** On a made-up report page written after training, the model answered 7 of 8
+questions correctly; the miss and the full working are in [`docs/sample_case.md`](docs/sample_case.md).
+
 **Is it repeatable?** Retraining SFT with a different seed gives 64.4% against 65.0% (mean 64.7% ± 0.4).
 96% of its correct answers use the same operations as the official solution, so they are not lucky guesses
 (`results/robustness.md`).
