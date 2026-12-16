@@ -43,7 +43,7 @@ def main() -> None:
     p.add_argument("--model", default="Qwen/Qwen3-1.7B")
     p.add_argument("--adapter")
     p.add_argument("--gguf", type=Path, help="score a GGUF file with llama.cpp instead")
-    p.add_argument("--split", default="val", choices=["val", "dev", "test"])
+    p.add_argument("--split", default="val", choices=["val", "dev", "test", "tatqa"])
     p.add_argument("--limit", type=int)
     p.add_argument("--name", help="output file name (default: the system)")
     p.add_argument("--load-4bit", action="store_true")
