@@ -53,6 +53,25 @@ Paired comparisons (same questions):
 - grpo vs sft: +0.3 points (95% CI -0.3 to +1.0), McNemar p = 0.388, n = 1147
 <!-- results:end -->
 
+**How it compares.** Published FinQA test results, next to this project's. The other rows are
+quoted from the papers, not rerun here, and their setups differ (prompting style, retrieval, scoring
+details), so treat the comparison as a rough guide, not a leaderboard.
+
+| System | Parameters | Trained on FinQA? | Test accuracy | Source |
+| --- | --- | --- | --- | --- |
+| Human experts | - | - | 91.2% | [Chen et al., 2021](https://arxiv.org/abs/2109.00122) |
+| GPT-4, chain of thought | undisclosed | no | 78.0% | [Li et al., 2023](https://arxiv.org/abs/2305.05862) |
+| GPT-4, zero-shot | undisclosed | no | 68.8% | Li et al., 2023 |
+| **FinReason SFT (this project)** | **1.7B** | **yes, 2 h on a laptop GPU** | **65.0%** | this repository |
+| ChatGPT (GPT-3.5), chain of thought | undisclosed | no | 63.9% | Li et al., 2023 |
+| FinQANet (RoBERTa-large), the original FinQA model | 0.36B + retriever | yes | 61.2% | Chen et al., 2021 |
+| ChatGPT (GPT-3.5), 3-shot | undisclosed | no | 51.2% | Li et al., 2023 |
+| Non-expert crowd workers | - | - | 50.7% | Chen et al., 2021 |
+| Qwen3-1.7B, 3-shot (this model before training) | 1.7B | no | 29.1% | this repository |
+
+A 1.7B model that runs on a normal CPU lands above ChatGPT and the original fine-tuned FinQA model, and
+below GPT-4.
+
 **Reading the numbers.** Fine-tuning is the large, significant gain. GRPO on top adds +0.3 points,
 inside the noise (p = 0.39): on a model that already scores 65%, about 60% of questions gave all four
 samples the same reward, so there was little to learn from in 120 steps (`results/reward_hacking.md`).
