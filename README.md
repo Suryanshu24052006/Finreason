@@ -6,13 +6,16 @@
 [![examples](https://img.shields.io/badge/worked-examples-2b6cb0)](https://huggingface.co/spaces/Suryanshu1000/finreason)
 ![license](https://img.shields.io/badge/license-MIT-green)
 
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Suryanshu24052006/Finreason/blob/main/notebooks/try_finreason.ipynb)
+
 [![FinReason worked-examples page](docs/img/showcase.png)](https://huggingface.co/spaces/Suryanshu1000/finreason)
 
 **Qwen3-1.7B fine-tuned on one 6 GB laptop GPU: FinQA test accuracy 29.1% → 65.0%** (+35.9 points,
 McNemar p ≈ 7e-94). The model writes a small calculation program; a whitelisted interpreter does the
 arithmetic, so every answer shows its working.
 [Worked examples](https://huggingface.co/spaces/Suryanshu1000/finreason) ·
-[Model (GGUF + LoRA)](https://huggingface.co/Suryanshu1000/finreason-1.7b-gguf)
+[Model (GGUF + LoRA)](https://huggingface.co/Suryanshu1000/finreason-1.7b-gguf) ·
+[Try it in Colab](https://colab.research.google.com/github/Suryanshu24052006/Finreason/blob/main/notebooks/try_finreason.ipynb) (free, no setup)
 
 - **Data:** FinQA, 8,281 expert-written questions over S&P 500 annual reports; validation split by report page.
 - **Training:** QLoRA SFT (about 2 h on an RTX 4050), then GRPO with an execution reward.
