@@ -24,6 +24,8 @@ arithmetic, so every answer shows its working.
 
 ## Results
 
+[![Accuracy of each system on the FinQA test split](docs/img/results.png)](https://huggingface.co/spaces/Suryanshu1000/finreason)
+
 Every number below is copied from `results/` by `scripts/update_readme.py`; nothing is typed by hand.
 Each system is scored once on the test split; choices are made on validation only.
 
@@ -85,6 +87,11 @@ shared pages cannot help either of them, and the comparison stands.
 
 <!-- inference:start -->
 <!-- inference:end -->
+
+**One test question, three systems.** The base model writes row names instead of numbers, so its
+program cannot run; both trained models pick the right two numbers. More on the [examples page](https://huggingface.co/spaces/Suryanshu1000/finreason).
+
+[![A FinQA test question answered by the base and trained models](docs/img/example.png)](https://huggingface.co/spaces/Suryanshu1000/finreason)
 
 ## How it works
 
