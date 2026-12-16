@@ -52,6 +52,10 @@ Paired comparisons (same questions):
 inside the noise (p = 0.39): on a model that already scores 65%, about 60% of questions gave all four
 samples the same reward, so there was little to learn from in 120 steps (`results/reward_hacking.md`).
 
+**Is it repeatable?** Retraining SFT with a different seed gives 64.4% against 65.0% (mean 64.7% ± 0.4).
+96% of its correct answers use the same operations as the official solution, so they are not lucky guesses
+(`results/robustness.md`).
+
 <details><summary>Choosing the base model (validation)</summary>
 
 <!-- preliminary:start -->
@@ -112,7 +116,8 @@ with `FINREASON_GGUF` set, or `docker build -t finreason .`.
   trained comparisons use the same model and the same questions, so they stay fair.
 - About 5% of pages are trimmed to fit the context budget; accuracy on those is reported separately.
 - Execution accuracy can count a wrong program as right when it happens to give the same number.
-- One small model, one dataset, one seed: the gains are measured, not guaranteed elsewhere.
+- One small model, one dataset. SFT was rerun with a second seed (65.0% and 64.4%) and lucky
+  matches were audited (`results/robustness.md`); GRPO ran once, for a short budget.
 
 ## Project layout
 
