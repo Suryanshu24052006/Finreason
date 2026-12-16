@@ -74,7 +74,7 @@ already at 65% most questions gave all samples the same reward (`results/reward_
 **On a new page.** On a made-up report page written after training, the model answered 7 of 8
 questions correctly; the miss and the full working are in [`docs/sample_case.md`](docs/sample_case.md).
 
-**Is it repeatable?** Retraining SFT with a different seed gives 64.4% against 65.0% (mean 64.7% ± 0.4).
+**Is it repeatable?** Retraining SFT with two more seeds gives 64.4% and 64.9% against 65.0% (mean 64.8% ± 0.3).
 96% of its correct answers use the same operations as the official solution, so they are not lucky guesses
 (`results/robustness.md`).
 
@@ -137,7 +137,7 @@ with `FINREASON_GGUF` set, or `docker build -t finreason .`.
   trained comparisons use the same model and the same questions, so they stay fair.
 - About 5% of pages are trimmed to fit the context budget; accuracy on those is reported separately.
 - Execution accuracy can count a wrong program as right when it happens to give the same number.
-- One small model, one dataset. SFT was rerun with a second seed (65.0% and 64.4%) and lucky
+- One small model, one dataset. SFT was rerun with three seeds (65.0%, 64.4%, 64.9%) and lucky
   matches were audited (`results/robustness.md`); GRPO ran once, for a short budget.
 
 ## Project layout

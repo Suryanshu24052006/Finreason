@@ -8,8 +8,9 @@ Same data, config and steps; only the random seed changes (LoRA init, data order
 | --- | --- |
 | sft | 65.0% |
 | sft-seed1 | 64.4% |
+| sft-seed2 | 64.9% |
 
-Mean 64.7% ± 0.4 (sample std over 2 seeds).
+Mean 64.8% ± 0.3 (sample std over 3 seeds).
 
 ## Possibly lucky matches
 
