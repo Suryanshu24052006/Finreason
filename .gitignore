@@ -11,3 +11,4 @@ mlruns/
 logs/
 *.gguf
 .env
+showcase/
