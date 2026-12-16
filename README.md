@@ -53,9 +53,7 @@ Paired comparisons (same questions):
 - grpo vs sft: +0.3 points (95% CI -0.3 to +1.0), McNemar p = 0.388, n = 1147
 <!-- results:end -->
 
-**How it compares.** Published FinQA test results, next to this project's. The other rows are
-quoted from the papers, not rerun here, and their setups differ (prompting style, retrieval, scoring
-details), so treat the comparison as a rough guide, not a leaderboard.
+**How it compares** (other rows quoted from the papers; setups differ, so a rough guide, not a leaderboard):
 
 | System | Parameters | Trained on FinQA? | Test accuracy | Source |
 | --- | --- | --- | --- | --- |
@@ -69,12 +67,9 @@ details), so treat the comparison as a rough guide, not a leaderboard.
 | Non-expert crowd workers | - | - | 50.7% | Chen et al., 2021 |
 | Qwen3-1.7B, 3-shot (this model before training) | 1.7B | no | 29.1% | this repository |
 
-A 1.7B model that runs on a normal CPU lands above ChatGPT and the original fine-tuned FinQA model, and
-below GPT-4.
-
-**Reading the numbers.** Fine-tuning is the large, significant gain. GRPO on top adds +0.3 points,
-inside the noise (p = 0.39): on a model that already scores 65%, about 60% of questions gave all four
-samples the same reward, so there was little to learn from in 120 steps (`results/reward_hacking.md`).
+A 1.7B model that runs on a normal CPU lands above ChatGPT and the original FinQA model, below GPT-4.
+Fine-tuning is the significant gain; GRPO adds +0.3 points, inside the noise (p = 0.39), because on a model
+already at 65% most questions gave all samples the same reward (`results/reward_hacking.md`).
 
 **On a new page.** On a made-up report page written after training, the model answered 7 of 8
 questions correctly; the miss and the full working are in [`docs/sample_case.md`](docs/sample_case.md).
@@ -114,17 +109,11 @@ program cannot run; both trained models pick the right two numbers. More on the 
 
 ## How it works
 
-1. **Data.** FinQA's official splits; 10% of train held out by report page (seed 42) for every choice.
-   The test split is scored once per final system.
-2. **Interpreter** (`src/finreason/program.py`). Ten operations, `#n` references, no `eval`; reads numbers
-   the way FinQA's executor does and reproduces 8,281 of 8,281 gold answers.
-3. **Prompt.** Text, table as Markdown, question, within 1,792 tokens; about 5% of pages are trimmed
-   (outer sentences first, table kept).
-4. **SFT.** QLoRA (4-bit NF4, LoRA r=16, all linear layers), loss on the program only; 200 steps of 16.
-5. **GRPO.** From the SFT adapter; 4 samples per question, 120 steps; reward 1.0 correct, 0.1 valid but
-   wrong, 0 otherwise; no KL term (with LoRA on SFT it would pull towards the base model). Samples are
-   checked for reward hacking.
-6. **Scoring.** Execution accuracy within relative 1e-3; a lenient score (forgives x100) is shown beside it.
+1. **Data:** FinQA's official splits; 10% of train held out by report page for every choice; test scored once.
+2. **Interpreter** (`src/finreason/program.py`): ten operations, no `eval`; reproduces all 8,281 gold answers.
+3. **SFT:** QLoRA (4-bit, LoRA r=16, all linear layers), loss on the program only, 200 steps × 16.
+4. **GRPO:** from the SFT adapter, 4 samples per question, 120 steps; reward 1.0 correct, 0.1 valid but wrong.
+5. **Scoring:** execution accuracy within relative 1e-3, with a lenient score (forgives ×100) beside it.
 
 ## Reproduce
 
