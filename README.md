@@ -109,6 +109,10 @@ program cannot run; both trained models pick the right two numbers. More on the 
 
 ## How it works
 
+[![Animated 3D diagram of how FinReason works](docs/how-it-works-3d.webp)](https://suryanshu24052006.github.io/Suryanshu24052006/#finreason)
+
+<sub>Click the diagram to rotate it in 3D.</sub>
+
 1. **Data:** FinQA's official splits; 10% of train held out by report page for every choice; test scored once.
 2. **Interpreter** (`src/finreason/program.py`): ten operations, no `eval`; reproduces all 8,281 gold answers.
 3. **SFT:** QLoRA (4-bit, LoRA r=16, all linear layers), loss on the program only, 200 steps × 16.
