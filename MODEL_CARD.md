@@ -30,5 +30,7 @@ for example `subtract(5829, 5735), divide(#0, 5735)`, which the FinReason interp
 - **Intended use:** a demo and a study of small-model fine-tuning and RL. Not financial advice;
   check every answer against the source.
 - **Limitations:** one page at a time (no retrieval over whole reports); about 5% of FinQA pages
-  exceed the context budget and are trimmed; trained and tested on one dataset of US filings.
+  exceed the context budget and are trimmed; trained on one dataset of US filings.
+  Write numbers without thousands commas (1571.7, not 1,571.7): on TAT-QA, which it never trained on,
+  that is the difference between 74.0% and 28.7% accuracy (`results/tatqa.md`).
 - **Licences:** base model Apache-2.0; FinQA released under MIT by its authors (Chen et al., 2021).

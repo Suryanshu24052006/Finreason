@@ -16,7 +16,7 @@ from finreason.data import Example
 from finreason.evaluate import user_budget
 from finreason.program import ProgramError, trace
 from finreason.prompts import build_context, build_messages, extract_program, table_to_markdown
-from finreason.tables import parse_table_text
+from finreason.tables import parse_table_text, strip_thousands
 
 REPO = os.environ.get("FINREASON_REPO", "Suryanshu1000/finreason-1.7b-gguf")
 FILE = os.environ.get("FINREASON_FILE", "finreason-q8_0.gguf")
@@ -42,7 +42,8 @@ def answer(pre_text: str, table_text: str, post_text: str, question: str):
     if not question.strip():
         yield "", "Please type a question.", [], ""
         return
-    table = parse_table_text(table_text)
+    pre_text, post_text, question = (strip_thousands(t) for t in (pre_text, post_text, question))
+    table = [[strip_thousands(cell) for cell in row] for row in parse_table_text(table_text)]
     ex = Example(id="demo", pre_text=_SENTENCE.split(pre_text.strip()), table=table,
                  post_text=_SENTENCE.split(post_text.strip()), question=question.strip(),
                  program="", answer=0.0, gold_inds={})

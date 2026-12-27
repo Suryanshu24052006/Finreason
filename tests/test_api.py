@@ -84,3 +84,19 @@ def test_oversized_cell_is_422(tmp_path):
     table = [["", "2019"], ["net sales", "9" * 5000]]
     r = make_client({}, tmp_path).post("/answer", json=body(table=table))
     assert r.status_code == 422
+
+
+def test_model_sees_numbers_without_thousands_commas(tmp_path):
+    seen = []
+
+    class Recorder(FakeGenerator):
+        def generate(self, messages):
+            seen.extend(messages)
+            return super().generate(messages)
+
+    app = create_app(Recorder({"net sales": "Program: add(5829, 1234)"}), words, log_path=tmp_path / "r.jsonl")
+    table = [["", "2019"], ["net sales", "$ 5,829"]]
+    r = TestClient(app).post("/answer", json=body(pre_text="Costs were 1,234 in total.", table=table))
+    prompt = str(seen)
+    assert "5829" in prompt and "1234" in prompt and "5,829" not in prompt and "1,234" not in prompt
+    assert r.json()["answer"] == 7063.0

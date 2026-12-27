@@ -74,6 +74,21 @@ already at 65% most questions gave all samples the same reward (`results/reward_
 **On a new page.** On a made-up report page written after training, the model answered 7 of 8
 questions correctly; the miss and the full working are in [`docs/sample_case.md`](docs/sample_case.md).
 
+**Does it work on other data?** Yes, once numbers are written the way it was trained. TAT-QA has different reports
+and question writers, and the model never trained on it:
+
+<!-- tatqa:start -->
+### Out-of-domain test: TAT-QA arithmetic questions
+
+| numbers written as | base, 3-shot | fine-tuned (SFT) | difference (95% CI) | McNemar p | n |
+| --- | --- | --- | --- | --- | --- |
+| 1,571.7 (as published) | 41.9% | 28.7% | -13.2 points (-17.7 to -8.7) | 2.5e-08 | 682 |
+| 1571.7 (as in FinQA) | 42.1% | 74.0% | +32.0 points (+28.0 to +35.9) | 1.2e-49 | 682 |
+<!-- tatqa:end -->
+
+FinQA has no thousands commas, so the trained model miscopies `1,571.7` and its program fails to run. The second row
+removes those commas from the page for both models; this fix was chosen after seeing the first row. The API and app now do the same.
+
 **Is it repeatable?** Retraining SFT with two more seeds gives 64.4% and 64.9% against 65.0% (mean 64.8% ± 0.3).
 96% of its correct answers use the same operations as the official solution, so they are not lucky guesses
 (`results/robustness.md`).
@@ -130,6 +145,8 @@ python scripts/train_grpo.py --config configs/grpo_laptop.yaml --sft-adapter run
 # larger GPU: configs/sft.yaml and configs/grpo.yaml, or notebooks/grpo_kaggle.ipynb on Kaggle/Colab
 python scripts/run_eval.py --system sft --adapter runs/sft-r16-s200/adapter --split test --yes
 python scripts/summarize_results.py --split test
+python scripts/prepare_tatqa.py                                   # then run_eval.py --data data/tatqa --split tatqa
+python scripts/tatqa_report.py
 ```
 
 Quantization notes: `docs/quantize.md`. Demo: `python app/app.py`. API: `uvicorn api.main:create_app_from_env --factory`
@@ -141,7 +158,7 @@ with `FINREASON_GGUF` set, or `docker build -t finreason .`.
   trained comparisons use the same model and the same questions, so they stay fair.
 - About 5% of pages are trimmed to fit the context budget; accuracy on those is reported separately.
 - Execution accuracy can count a wrong program as right when it happens to give the same number.
-- One small model, one dataset. SFT was rerun with three seeds (65.0%, 64.4%, 64.9%) and lucky
+- One small model, trained on one dataset; TAT-QA covers its arithmetic questions only. SFT was rerun with three seeds (65.0%, 64.4%, 64.9%) and lucky
   matches were audited (`results/robustness.md`); GRPO ran once, for a short budget.
 
 ## Project layout

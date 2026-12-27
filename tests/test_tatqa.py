@@ -48,3 +48,15 @@ def test_to_finqa_records_keeps_only_arithmetic():
     assert [r["id"] for r in records] == ["tatqa-a"] and dropped == 1
     assert records[0]["pre_text"] == ["First.", "Second."]
     assert records[0]["qa"]["exe_ans"] == 20.0 and records[0]["qa"]["gold_inds"] == {"table_0": ""}
+
+
+def test_to_finqa_records_writes_numbers_without_thousands_commas_like_finqa():
+    doc = {
+        "table": {"uid": "t", "table": [["", "2019"], ["inventories", "$1,571.7"], ["years", "2019, 2018"]]},
+        "paragraphs": [{"uid": "p", "order": 1, "text": "Revenue was 1,234,567 in 2019, up from 980."}],
+        "questions": [{"uid": "a", "question": "q", "answer": "2", "derivation": "1+1",
+                       "answer_type": "arithmetic", "answer_from": "table", "scale": ""}],
+    }
+    rec = to_finqa_records([doc])[0][0]
+    assert rec["table"][1] == ["inventories", "$1571.7"] and rec["table"][2] == ["years", "2019, 2018"]
+    assert rec["pre_text"] == ["Revenue was 1234567 in 2019, up from 980."]

@@ -1,4 +1,4 @@
-"""Copy results/summary.md and results/inference.md into README.md between their markers."""
+"""Copy the summary files in results/ into README.md between their markers."""
 
 from pathlib import Path
 
@@ -17,6 +17,7 @@ def main() -> None:
     sources = (
         ("preliminary", Path("results/model_choice.md")),
         ("results", Path("results/summary.md")),
+        ("tatqa", Path("results/tatqa.md")),
         ("inference", Path("results/inference.md")),
     )
     for name, path in sources:

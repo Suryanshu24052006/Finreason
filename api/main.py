@@ -22,6 +22,7 @@ from finreason.evaluate import PROMPT_BUDGET, user_budget
 from finreason.generate import Generator
 from finreason.program import ProgramError, trace
 from finreason.prompts import build_context, build_messages, extract_program
+from finreason.tables import strip_thousands
 
 _SENTENCE = re.compile(r"(?<=[.!?])\s+")
 
@@ -54,9 +55,10 @@ def create_app(
 
     @app.post("/answer", response_model=AnswerResponse)
     def answer(req: AnswerRequest) -> AnswerResponse:
+        table = [[strip_thousands(cell) for cell in row] for row in req.table]
         ex = Example(
-            id="api", pre_text=_sentences(req.pre_text), table=req.table,
-            post_text=_sentences(req.post_text), question=req.question, program="", answer=0.0,
+            id="api", pre_text=_sentences(strip_thousands(req.pre_text)), table=table,
+            post_text=_sentences(strip_thousands(req.post_text)), question=strip_thousands(req.question), program="", answer=0.0,
             gold_inds={},
         )
         ctx = build_context(ex, count_tokens, question_budget)
@@ -73,7 +75,7 @@ def create_app(
             error = "invalid_program"
         else:
             try:
-                traced = trace(program, req.table)
+                traced = trace(program, table)
                 steps = [StepOut(op=s.op, args=list(s.args), result=r) for s, r in traced]
                 result = traced[-1][1]
             except ProgramError:

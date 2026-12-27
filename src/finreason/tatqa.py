@@ -3,7 +3,8 @@
 TAT-QA comes from different annual reports and annotators than FinQA and the model never trains on it.
 Only questions with ``answer_type == "arithmetic"`` are kept: those are the ones a FinQA program can answer.
 The gold value is recomputed from the annotated derivation (TAT-QA's ``answer`` is rounded to 2 decimals),
-and percentages are stored as fractions, as in FinQA (17.7% -> 0.177).
+and percentages are stored as fractions, as in FinQA (17.7% -> 0.177). Numbers are written without thousands
+commas (1,571.7 -> 1571.7), as FinQA writes them; the questions and gold answers are unchanged.
 """
 
 from __future__ import annotations
@@ -11,15 +12,15 @@ from __future__ import annotations
 import ast
 import math
 import operator
-import re
+
+from finreason.tables import strip_thousands
 
 _OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv}
-_THOUSANDS = re.compile(r"(?<=\d),(?=\d{3}\b)")
 
 
 def eval_derivation(expr: str) -> float | None:
     """Evaluate a TAT-QA derivation such as ``(1,568.6-1,571.7)/1,571.7 * 100``; None if it is not plain arithmetic."""
-    text = _THOUSANDS.sub("", expr.strip().replace("$", "")).replace("%", "")
+    text = strip_thousands(expr.strip().replace("$", "")).replace("%", "")
     if not text:
         return None
     try:
@@ -71,8 +72,8 @@ def to_finqa_records(docs: list[dict]) -> tuple[list[dict], int]:
     """Convert TAT-QA documents to FinQA records (one per arithmetic question); also return how many were dropped."""
     records, dropped = [], 0
     for doc in docs:
-        table = [[str(cell) for cell in row] for row in doc["table"]["table"]]
-        paragraphs = [p["text"] for p in sorted(doc["paragraphs"], key=lambda p: p["order"])]
+        table = [[strip_thousands(str(cell)) for cell in row] for row in doc["table"]["table"]]
+        paragraphs = [strip_thousands(p["text"]) for p in sorted(doc["paragraphs"], key=lambda p: p["order"])]
         for q in doc["questions"]:
             if q["answer_type"] != "arithmetic":
                 continue
